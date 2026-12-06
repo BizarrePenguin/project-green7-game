@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#f2f1e8">
+  <title>Immer weiter — Project Green 7</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f2f1e8;
+      --ink: #19382d;
+      --pine: #205543;
+      --leaf: #a9d36b;
+      --sun: #f0bf55;
+      --coral: #d66b50;
+      --muted: #718078;
+      --line: #d9ded3;
+      --white: #fffef9;
+      --shadow: 0 16px 42px rgba(30, 55, 42, .12);
+      font-family: ui-rounded, "Avenir Next", Avenir, "Trebuchet MS", sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+    body { min-height: 100svh; touch-action: manipulation; }
+    button { font: inherit; color: inherit; touch-action: manipulation; }
+    button:focus-visible { outline: 3px solid var(--coral); outline-offset: 3px; }
+    #app { min-height: 100svh; height: 100%; padding: max(14px, env(safe-area-inset-top)) 18px max(14px, env(safe-area-inset-bottom)); display: flex; justify-content: center; }
+    .shell { width: min(100%, 470px); height: 100%; min-height: 0; display: flex; flex-direction: column; }
+    .topline { display: flex; align-items: center; justify-content: space-between; min-height: 36px; }
+    .brand { display: flex; align-items: center; gap: 8px; color: var(--pine); font-size: 11px; font-weight: 850; letter-spacing: .11em; text-transform: uppercase; }
+    .brand-mark { width: 19px; height: 19px; display: grid; place-items: center; border: 1.5px solid var(--pine); border-radius: 50%; font-family: Georgia, serif; font-size: 13px; }
+    .icon-button { border: 1px solid var(--line); background: transparent; border-radius: 50%; width: 36px; height: 36px; font-weight: 800; cursor: pointer; }
+    main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .menu-screen { justify-content: center; gap: 16px; padding: 8px 0 14px; }
+    .hero-art { min-height: 28svh; max-height: 245px; position: relative; overflow: hidden; border-radius: 8px; background: #dce8d3; display: grid; place-items: center; }
+    .hero-art svg { width: 100%; height: 100%; position: absolute; inset: 0; }
+    .hero-label { z-index: 1; position: absolute; bottom: 13px; left: 14px; padding: 7px 10px; background: var(--white); color: var(--pine); border-radius: 3px; font-size: 10px; letter-spacing: .12em; font-weight: 850; text-transform: uppercase; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font: 500 48px/.93 Georgia, "Times New Roman", serif; letter-spacing: 0; color: var(--pine); }
+    .subtitle { margin-top: 9px; color: var(--muted); font-size: 14px; line-height: 1.45; }
+    .menu-actions { display: grid; gap: 9px; }
+    .button { min-height: 54px; padding: 12px 16px; border: 1px solid transparent; border-radius: 5px; background: var(--pine); color: var(--white); font-weight: 800; cursor: pointer; }
+    .button:active { transform: translateY(1px); }
+    .button.secondary { background: var(--white); color: var(--pine); border-color: var(--line); }
+    .button.text { background: transparent; color: var(--pine); border-color: transparent; min-height: 42px; }
+    .menu-foot { text-align: center; color: var(--muted); font-size: 11px; }
+    .setup-screen { justify-content: flex-start; gap: 13px; padding: 14px 0 8px; overflow-y: auto; scrollbar-width: none; }
+    .setup-screen::-webkit-scrollbar { display: none; }
+    .eyebrow { color: var(--coral); font-weight: 850; font-size: 10px; text-transform: uppercase; letter-spacing: .13em; }
+    .section-title { font: 500 31px/1 Georgia, serif; color: var(--pine); }
+    .section-copy { font-size: 13px; line-height: 1.4; color: var(--muted); }
+    .segmented { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .segment { height: 42px; background: transparent; border: 1px solid var(--line); border-radius: 4px; font-weight: 800; cursor: pointer; }
+    .segment[aria-pressed="true"] { background: var(--pine); color: var(--white); border-color: var(--pine); }
+    .role-list { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .role { padding: 9px 10px; background: rgba(255,254,249,.7); border: 1px solid var(--line); border-radius: 4px; min-height: 60px; }
+    .role strong { display: block; font-size: 12px; }
+    .role span { display: block; margin-top: 3px; font-size: 10px; color: var(--muted); line-height: 1.3; }
+    .role small { color: var(--coral); font-weight: 800; }
+    .setup-footer { margin-top: auto; display: grid; gap: 7px; }
+    .game-screen { gap: 10px; padding: 9px 0 8px; }
+    .game-top { display: flex; align-items: center; justify-content: space-between; }
+    .chapter-name { font: 500 24px/1 Georgia, serif; color: var(--pine); }
+    .chapter-meta { color: var(--muted); font-size: 10px; margin-top: 4px; }
+    .progress { display: flex; gap: 4px; }
+    .progress i { display: block; width: 13px; height: 5px; border-radius: 5px; background: var(--line); }
+    .progress i.done { background: var(--leaf); }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .stat { border-top: 2px solid var(--line); padding-top: 6px; }
+    .stat-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 10px; font-weight: 800; }
+    .stat-num { font: 500 20px/1 Georgia, serif; }
+    .meter { height: 4px; margin-top: 5px; background: #e0e4d9; border-radius: 4px; overflow: hidden; }
+    .meter b { display: block; height: 100%; background: var(--pine); transition: width .3s ease; }
+    .event-count { color: var(--muted); font-weight: 800; font-size: 10px; text-transform: uppercase; letter-spacing: .1em; }
+    .event-card { background: var(--white); border-radius: 6px; padding: 15px; box-shadow: var(--shadow); flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 9px; overflow: auto; }
+    .event-card.compact-result, .event-card.result-box { flex: 0 0 auto; min-height: 155px; }
+    .event-card h2 { font: 500 29px/1 Georgia, serif; color: var(--pine); }
+    .event-card p { color: #53665b; font-size: 13px; line-height: 1.5; }
+    .event-choices { display: grid; gap: 8px; }
+    .choice { text-align: left; min-height: 55px; border: 1px solid var(--line); background: var(--white); border-radius: 5px; padding: 9px 12px; cursor: pointer; }
+    .choice strong { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; }
+    .choice span { display: block; margin-top: 3px; font-size: 10px; color: var(--muted); }
+    .choice.risky { border-color: #e1c98b; background: #fff9e9; }
+    .choice:disabled, .button:disabled { opacity: .58; cursor: default; }
+    .result-box { padding: 12px; background: #eaf0e3; border-radius: 4px; text-align: center; }
+    .die { font: 500 48px/1 Georgia, serif; color: var(--pine); }
+    .die.rolling { animation: tumble .18s linear infinite; }
+    @keyframes tumble { 50% { transform: rotate(12deg) scale(1.09); } }
+    .result-copy { font-size: 12px; line-height: 1.45; margin-top: 6px; }
+    .summit-card { flex: 0 0 auto; padding: 13px; background: var(--pine); color: var(--white); border-radius: 6px; position: relative; overflow: hidden; }
+    .summit-card:after { content: ""; position: absolute; width: 110px; height: 80px; right: -14px; bottom: -34px; background: var(--leaf); clip-path: polygon(50% 0, 100% 100%, 0 100%); opacity: .48; }
+    .summit-card .eyebrow { color: var(--leaf); }
+    .summit-card h2 { font: 500 25px/1 Georgia, serif; margin: 5px 0; position: relative; z-index: 1; }
+    .summit-card p { font-size: 11px; color: #dce8df; }
+    .summit-note { font-size: 11px; color: var(--muted); text-align: center; }
+    .game-actions { display: grid; gap: 7px; }
+    .game-actions .button { min-height: 48px; }
+    .end-screen { justify-content: center; gap: 13px; }
+    .end-stat { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+    .end-stat strong { color: var(--pine); }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 4; display: grid; place-items: end center; padding: 16px 14px max(16px, env(safe-area-inset-bottom)); background: rgba(20, 42, 33, .38); }
+    .modal { width: min(100%, 470px); max-height: min(82svh, 620px); overflow-y: auto; background: var(--paper); border-radius: 8px; padding: 18px; box-shadow: var(--shadow); animation: rise .2s ease-out; }
+    @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .modal h2 { font: 500 28px/1 Georgia, serif; color: var(--pine); }
+    .modal-copy { margin-top: 12px; font-size: 14px; line-height: 1.55; color: #52645a; }
+    .modal-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; }
+    .dots { display: flex; gap: 5px; }
+    .dots i { width: 7px; height: 7px; border-radius: 50%; background: #c9d1c5; }
+    .dots i.active { background: var(--pine); }
+    .modal .button { min-height: 42px; padding: 9px 14px; }
+    @media (max-height: 680px) {
+      .menu-screen { gap: 10px; }
+      .hero-art { min-height: 22svh; max-height: 185px; }
+      .button { min-height: 48px; }
+      .game-screen { gap: 7px; }
+      .event-card { padding: 11px; gap: 7px; }
+      .event-card h2 { font-size: 25px; }
+      .choice { min-height: 49px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+    const CONFIG = {
+      startValue: 7,
+      maxValue: 9,
+      cardsPerChapter: 3,
+      chapters: [
+        { name: "Gran Paradiso", height: "4061 m", country: "Italien", threshold: 3, scene: "Drei Radereignisse liegen hinter euch. Jetzt wartet der letzte Anstieg zum ersten Gipfel.", fact: "Der erste Gipfel ist im Sack. Der Rest der Alpen wartet schon." },
+        { name: "Mont Blanc", height: "4805 m", country: "Frankreich", threshold: 5, scene: "Die Luft wird dünner. Vor euch liegt der höchste Gipfel der Alpen.", fact: "Höchster Berg der Alpen. Die Aussicht ist verdient, die Abfahrt auch." }
+      ]
+    };
+    const ROLES = [
+      { name: "Koch", text: "Joker: Proviant +3" },
+      { name: "Moralbooster", text: "Joker: Moral +3" },
+      { name: "Seilführer", text: "Joker: Gipfelwurf wiederholen" },
+      { name: "Mechaniker", text: "Joker: Risiko ohne Wurf" },
+      { name: "Navigator", text: "Joker: Ereigniskarte tauschen" }
+    ];
+    const CARDS = [
+      { title: "Passstraße, endlich!", text: "Die Beine maulen, aber die Kehren werden flacher. Oben wartet eine Aussicht, die sogar das Navi kurz verstummen lässt.", safe: { label: "Riegel teilen", effect: { food: -1 }, text: "Proviant −1" }, risk: { good: { effect: { morale: 1 }, text: "Moral +1" }, bad: { effect: { energy: -2 }, text: "Energie −2" } } },
+      { title: "Gegenwind deluxe", text: "Der Wind kommt frontal und offenbar mit einer persönlichen Botschaft. Die Gruppe rückt zusammen.", safe: { label: "Kleiner Gang, große Geduld", effect: { energy: -1 }, text: "Energie −1" }, risk: { good: { effect: { energy: 2 }, text: "Energie +2" }, bad: { effect: { morale: -2 }, text: "Moral −2" } } },
+      { title: "Das Café am Weg", text: "Kaffee, Kuchen, kurz so tun als wäre das hier ein gemütlicher Sonntagsausflug.", safe: { label: "Kuchen für alle", effect: { food: -2 }, text: "Proviant −2" }, risk: { good: { effect: { morale: 2 }, text: "Moral +2" }, bad: { effect: { food: -2 }, text: "Proviant −2" } } },
+      { title: "Ein Platten", text: "Das Hinterrad macht pfffft. Immerhin ist der Boden trocken und niemand hat es auf die Schwerkraft geschoben.", safe: { label: "In Ruhe flicken", effect: { energy: -1 }, text: "Energie −1" }, risk: { good: { effect: { energy: 2 }, text: "Energie +2" }, bad: { effect: { energy: -3 }, text: "Energie −3" } } },
+      { title: "Mittagshitze", text: "Der Asphalt flimmert. Selbst die Kühe suchen Schatten und sie tragen nicht mal Helme.", safe: { label: "Wasserpause", effect: { food: -1 }, text: "Proviant −1" }, risk: { good: { effect: { energy: 2 }, text: "Energie +2" }, bad: { effect: { morale: -2 }, text: "Moral −2" } } },
+      { title: "Zeltplatz mit Aussicht", text: "Der Platz ist eben, der Himmel klar. Das Zelt steht nach nur drei Diskussionen.", safe: { label: "Früh ins Zelt", effect: { energy: 1 }, text: "Energie +1" }, risk: { good: { effect: { morale: 2 }, text: "Moral +2" }, bad: { effect: { food: -1 }, text: "Proviant −1" } } },
+      { title: "Wetterumschwung", text: "Eine dunkle Wolke rollt über den Grat. Regenjacken werden plötzlich zu Luxusmode.", safe: { label: "Regenzeug anziehen", effect: { energy: -1 }, text: "Energie −1" }, risk: { good: { effect: { food: 1 }, text: "Proviant +1" }, bad: { effect: { energy: -2 }, text: "Energie −2" } } },
+      { title: "Die Beine werden schwer", text: "Der Tacho zeigt noch bergauf. Die Beine behaupten, das sei ein Darstellungsfehler.", safe: { label: "Tempo rausnehmen", effect: { morale: -1 }, text: "Moral −1" }, risk: { good: { effect: { energy: 2 }, text: "Energie +2" }, bad: { effect: { morale: -2 }, text: "Moral −2" } } },
+      { title: "Gute Laune steckt an", text: "Jemand stimmt ein Lied an. Niemand kennt die zweite Strophe, aber alle singen sie trotzdem.", safe: { label: "Gemeinsam mitsingen", effect: { morale: 1 }, text: "Moral +1" }, risk: { good: { effect: { morale: 2 }, text: "Moral +2" }, bad: { effect: { energy: -1 }, text: "Energie −1" } } },
+      { title: "Der letzte Riegel", text: "Im Gepäck raschelt eine Notration. Sie war für später gedacht. Später ist offenbar jetzt.", safe: { label: "Notration teilen", effect: { food: 1 }, text: "Proviant +1" }, risk: { good: { effect: { energy: 2 }, text: "Energie +2" }, bad: { effect: { food: -2 }, text: "Proviant −2" } } }
+    ];
+    const TUTORIAL = [
+      ["Sieben Gipfel", "Ihr seid als Team unterwegs. Schafft so viele der sieben höchsten Gipfel der Alpenländer wie möglich."],
+      ["Drei gemeinsame Werte", "Energie, Proviant und Moral gehören allen. Sinkt einer davon auf 0, ist die Tour vorbei."],
+      ["Unterwegs", "Pro Ereignis wählt ihr: sicher mit festem Effekt oder riskant mit W6. Bei 4–6 klappt's, bei 1–3 wird's haarig."],
+      ["Am Gipfel", "Angreifen und würfeln oder kostenlos umkehren. Pro Gipfel gibt es nur einen Versuch. Energie ab 7 senkt die Schwelle um 1."],
+      ["Joker", "Die Rollen bringen je einen Joker pro Spiel. Im Prototyp sind sie schon verteilt; einsetzbar werden sie im nächsten Ausbau." ]
+    ];
+    const ROLE_BY_PLAYER = [0, 1, 2, 3, 4, 0];
+    const app = document.querySelector("#app");
+    let state = null;
+    let modal = null;
+
+    const clamp = value => Math.max(0, Math.min(CONFIG.maxValue, value));
+    const names = { energy: "Energie", food: "Proviant", morale: "Moral" };
+    const glyphs = { energy: "✳", food: "●", morale: "♥" };
+
+    function newGame(players) {
+      const deck = [...CARDS].sort(() => Math.random() - .5);
+      state = {
+        screen: "game", players, resources: { energy: 7, food: 7, morale: 7 },
+        deck, chapter: 0, eventIndex: 0, phase: "event", currentCard: null,
+        result: null, rolling: false, summits: 0, resolved: false
+      };
+      drawCard();
+      render();
+    }
+
+    function drawCard() {
+      state.currentCard = state.deck.pop();
+      state.result = null;
+      state.resolved = false;
+    }
+
+    function changeResources(effects) {
+      for (const [key, amount] of Object.entries(effects)) state.resources[key] = clamp(state.resources[key] + amount);
+      const depleted = Object.keys(state.resources).find(key => state.resources[key] <= 0);
+      if (depleted) {
+        state.screen = "end";
+        state.endReason = `${names[depleted]} ist aufgebraucht.`;
+        state.lost = true;
+      }
+    }
+
+    function applyCard(safe) {
+      if (state.rolling || state.resolved) return;
+      if (safe) {
+        changeResources(state.currentCard.safe.effect);
+        state.result = { roll: null, copy: `Sicher gewählt: ${state.currentCard.safe.text}.` };
+        state.resolved = true;
+        render();
+        return;
+      }
+      state.rolling = true;
+      render();
+      let ticks = 0;
+      const die = setInterval(() => {
+        ticks++;
+        const face = 1 + Math.floor(Math.random() * 6);
+        const dieEl = document.querySelector("#die");
+        if (dieEl) dieEl.textContent = face;
+        if (ticks >= 9) {
+          clearInterval(die);
+          const roll = 1 + Math.floor(Math.random() * 6);
+          const outcome = roll >= 4 ? state.currentCard.risk.good : state.currentCard.risk.bad;
+          changeResources(outcome.effect);
+          state.result = { roll, copy: `${roll} gewürfelt: ${outcome.text}.` };
+          state.rolling = false;
+          state.resolved = true;
+          render();
+        }
+      }, 75);
+    }
+
+    function advance() {
+      if (state.screen === "end") return;
+      if (state.phase === "event") {
+        state.eventIndex++;
+        if (state.eventIndex >= CONFIG.cardsPerChapter) {
+          state.phase = "summit";
+          state.result = null;
+          state.resolved = false;
+        }
+        else drawCard();
+      } else {
+        if (state.chapter + 1 >= CONFIG.chapters.length) {
+          state.screen = "end";
+          state.lost = false;
+          state.endReason = "Der Prototyp ist am zweiten Gipfel angekommen.";
+        } else {
+          state.chapter++;
+          state.eventIndex = 0;
+          state.phase = "event";
+          drawCard();
+        }
+      }
+      render();
+    }
+
+    function summit(attack) {
+      if (!attack) {
+        state.result = { roll: null, copy: "Ihr kehrt gemeinsam um. Der Gipfel bleibt unerreicht." };
+        state.summits++; state.resolved = true; render(); return;
+      }
+      if (state.rolling || state.resolved) return;
+      state.rolling = true; render();
+      let ticks = 0;
+      const die = setInterval(() => {
+        ticks++;
+        const dieEl = document.querySelector("#die");
+        if (dieEl) dieEl.textContent = 1 + Math.floor(Math.random() * 6);
+        if (ticks >= 10) {
+          clearInterval(die);
+          const roll = 1 + Math.floor(Math.random() * 6);
+          const hill = CONFIG.chapters[state.chapter];
+          const bonus = state.resources.energy >= 7 ? 1 : 0;
+          const threshold = Math.max(2, hill.threshold - bonus);
+          const success = roll >= threshold;
+          if (success) state.summits++;
+          else changeResources({ energy: -3, morale: -1 });
+          state.result = { roll, copy: success ? `Geschafft! ${roll} reicht für den Gipfel (Schwelle ${threshold}).` : `${roll} reicht nicht; Energie −3, Moral −1. Schwelle war ${threshold}.`, summit: true };
+          state.rolling = false; state.resolved = true; render();
+        }
+      }, 75);
+    }
+
+    function resourceMarkup() {
+      return `<div class="stats">${Object.entries(state.resources).map(([key, value]) => `<div class="stat"><div class="stat-head"><span>${names[key]}</span><span class="stat-num">${value}</span></div><div class="meter"><b style="width:${value / CONFIG.maxValue * 100}%"></b></div></div>`).join("")}</div>`;
+    }
+
+    function shell(content, help = false) {
+      return `<div class="shell"><div class="topline"><div class="brand"><span class="brand-mark">↟</span> Project Green 7</div>${help ? `<button class="icon-button" data-action="tutorial" aria-label="Hilfe öffnen">?</button>` : ""}</div>${content}</div>`;
+    }
+
+    function renderMenu() {
+      return shell(`<main class="menu-screen">
+        <div class="hero-art" aria-label="Illustration einer Alpenlandschaft">
+          <svg viewBox="0 0 600 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="600" height="320" fill="#dce8d3"/><circle cx="468" cy="72" r="34" fill="#f0bf55"/>
+            <path d="M0 235 135 73l89 106 103-139 169 195 104-82v167H0Z" fill="#8dab92"/>
+            <path d="m94 122 41-49 37 44-21-5-16 17-17-20Z M281 91l46-51 49 57-28-10-19 18-21-17Z" fill="#fffef9"/>
+            <path d="M0 250 140 151l81 65 93-89 126 116 80-50 80 46v81H0Z" fill="#47755b"/>
+            <path d="M0 284q100-40 200 0t200 0 200 0v36H0Z" fill="#a9d36b"/>
+            <path d="M0 296q94-20 188 3t188 0 224-3" fill="none" stroke="#f2f1e8" stroke-width="3" opacity=".8"/>
+          </svg>
+          <span class="hero-label">August 2025 · by fair means</span>
+        </div>
+        <div><h1>Immer<br>weiter.</h1><p class="subtitle">Sieben Länder. Sieben Gipfel. Ein Team,<br>ein Radweg nach dem anderen.</p></div>
+        <div class="menu-actions"><button class="button" data-action="setup">Neues Spiel</button><button class="button secondary" data-action="tutorial">So wird gespielt</button><button class="button text" data-action="about">Über das Spiel</button></div>
+        <p class="menu-foot">Ein kooperatives Alpen-Abenteuer</p>
+      </main>`);
+    }
+
+    function renderSetup() {
+      const players = state?.players ?? 4;
+      return shell(`<main class="setup-screen">
+        <span class="eyebrow">Bevor es losgeht</span><h1 class="section-title">Euer Team</h1><p class="section-copy">Ein Handy für alle. Wählt eure Gruppengröße; die Rollen werden verteilt.</p>
+        <div class="segmented" aria-label="Spielerzahl">${[2,3,4,5,6].map(n => `<button class="segment" data-action="players" data-value="${n}" aria-pressed="${players === n}">${n}</button>`).join("")}</div>
+        <span class="eyebrow">Rollen im Team</span>
+        <div class="role-list">${Array.from({ length: players }, (_, i) => { const role = ROLES[ROLE_BY_PLAYER[i]]; return `<div class="role"><strong>Spieler ${i + 1} · ${role.name}</strong><span>${role.text}</span></div>`; }).join("")}</div>
+        <p class="section-copy">Die Joker werden im nächsten Ausbau spielbar.</p>
+        <div class="setup-footer"><button class="button" data-action="start">Auf geht's</button><button class="button text" data-action="menu">Zurück</button></div>
+      </main>`);
+    }
+
+    function renderGame() {
+      const hill = CONFIG.chapters[state.chapter];
+      const isEvent = state.phase === "event";
+      const progress = Array.from({ length: 7 }, (_, i) => `<i class="${i < state.summits ? "done" : ""}"></i>`).join("");
+      const body = isEvent ? `<div class="event-count">Radetappe · Ereignis ${state.eventIndex + 1} von ${CONFIG.cardsPerChapter}</div>
+        <section class="event-card ${state.result ? "compact-result" : ""}"><span class="eyebrow">Unterwegs</span><h2>${state.currentCard.title}</h2><p>${state.currentCard.text}</p>
+          ${state.result || state.rolling ? `<div class="result-box"><div id="die" class="die ${state.rolling ? "rolling" : ""}">${state.result?.roll ?? (state.rolling ? "⚄" : "✓")}</div><p class="result-copy">${state.result?.copy ?? "Der Würfel rollt …"}</p></div>` : `<div class="event-choices"><button class="choice" data-action="safe"><strong><span>Sicher: ${state.currentCard.safe.label}</span><span>›</span></strong><span>${state.currentCard.safe.text}</span></button><button class="choice risky" data-action="risk"><strong><span>Riskant: W6</span><span>1–3 Pech · 4–6 Glück</span></strong><span>Vielleicht ein Schub, vielleicht ein Dämpfer.</span></button></div>`}
+        </section>${state.result ? `<button class="button" data-action="continue">${state.screen === "end" ? "Auswertung ansehen" : "Weiter"}</button>` : ""}` : `<div class="event-count">Etappe geschafft · jetzt zählt's</div>
+        <section class="summit-card"><span class="eyebrow">Gipfel ${state.chapter + 1} von 2 im Prototyp</span><h2>${hill.name}</h2><p>${hill.height} · ${hill.country} · W6 ≥ ${hill.threshold}</p><p>${hill.scene}</p></section>
+        ${state.result || state.rolling ? `<section class="event-card result-box"><div id="die" class="die ${state.rolling ? "rolling" : ""}">${state.result?.roll ?? (state.rolling ? "⚄" : "↶")}</div><p class="result-copy">${state.result?.copy ?? "Der Würfel rollt …"}${state.result?.summit && state.result?.roll ? `<br><br>${hill.fact}` : ""}</p></section>` : `<p class="summit-note">${state.resources.energy >= 7 ? "Energiebonus aktiv: Schwelle −1." : "Mit Energie ab 7 sinkt die Gipfelschwelle um 1."} Bei 1 scheitert jeder Wurf.</p><div class="game-actions"><button class="button" data-action="attack">Angreifen · würfeln</button><button class="button secondary" data-action="retreat">Umkehren</button></div>`}
+        ${state.result ? `<button class="button" data-action="continue">${state.screen === "end" ? "Auswertung ansehen" : "Nächste Etappe"}</button>` : ""}`;
+      return shell(`<main class="game-screen"><div class="game-top"><div><h1 class="chapter-name">${hill.name}</h1><p class="chapter-meta">Kapitel ${state.chapter + 1} / 2 · Team aus ${state.players}</p></div><div class="progress" aria-label="${state.summits} von 7 Gipfeln">${progress}</div></div>${resourceMarkup()}${body}</main>`, true);
+    }
+
+    function renderEnd() {
+      const title = state.lost ? "Tourpause." : "Immer weiter.";
+      const description = state.lost ? state.endReason : state.endReason;
+      return shell(`<main class="end-screen"><span class="eyebrow">${state.lost ? "Tour beendet" : "Prototyp · 2 Kapitel"}</span><h1>${title}</h1><p class="subtitle">${description}</p>
+        <div class="end-stat"><span>Erreichte Gipfel</span><strong>${state.summits} / 7</strong></div><div class="end-stat"><span>Teamgröße</span><strong>${state.players}</strong></div><div class="end-stat"><span>Energie · Proviant · Moral</span><strong>${state.resources.energy} · ${state.resources.food} · ${state.resources.morale}</strong></div>
+        <div class="menu-actions"><button class="button" data-action="setup">Nochmal los</button><button class="button secondary" data-action="menu">Zum Menü</button></div></main>`);
+    }
+
+    function renderModal() {
+      if (!modal) return "";
+      if (modal.type === "about") return `<div class="modal-backdrop" data-action="close-modal"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><h2 id="modal-title">Über das Spiel</h2><button class="icon-button" data-action="close-modal" aria-label="Schließen">×</button></div><p class="modal-copy">Ein kleines kooperatives Spiel zur Tour Project Green 7: sieben Gipfel, sieben Alpenländer und der Weg dazwischen. Für alle, die wissen: Es geht immer weiter.<br><br><em>Eine persönliche Widmung folgt hier.</em></p></section></div>`;
+      const page = modal.page;
+      return `<div class="modal-backdrop" data-action="close-modal"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><div><span class="eyebrow">So wird gespielt · ${page + 1} / 5</span><h2 id="modal-title">${TUTORIAL[page][0]}</h2></div><button class="icon-button" data-action="close-modal" aria-label="Schließen">×</button></div><p class="modal-copy">${TUTORIAL[page][1]}</p><div class="modal-foot"><div class="dots">${TUTORIAL.map((_, i) => `<i class="${i === page ? "active" : ""}"></i>`).join("")}</div><button class="button secondary" data-action="tutorial-next">${page === 4 ? "Fertig" : "Weiter"}</button></div></section></div>`;
+    }
+
+    function render() {
+      if (!state || state.screen === "menu") app.innerHTML = renderMenu();
+      else if (state.screen === "setup") app.innerHTML = renderSetup();
+      else if (state.screen === "game") app.innerHTML = renderGame();
+      else app.innerHTML = renderEnd();
+      app.insertAdjacentHTML("beforeend", renderModal());
+    }
+
+    app.addEventListener("click", event => {
+      const button = event.target.closest("[data-action]");
+      if (!button) { if (event.target.classList.contains("modal-backdrop")) modal = null, render(); return; }
+      const action = button.dataset.action;
+      if (action === "menu") { state = { screen: "menu" }; modal = null; }
+      else if (action === "setup") { state = { screen: "setup", players: state?.players ?? 4 }; modal = null; }
+      else if (action === "players") { state.players = Number(button.dataset.value); }
+      else if (action === "start") { const players = state.players; modal = null; newGame(players); return; }
+      else if (action === "tutorial") { modal = { type: "tutorial", page: 0 }; }
+      else if (action === "about") { modal = { type: "about" }; }
+      else if (action === "close-modal") { modal = null; }
+      else if (action === "tutorial-next") { if (modal.page >= 4) modal = null; else modal.page++; }
+      else if (action === "safe") { applyCard(true); return; }
+      else if (action === "risk") { applyCard(false); return; }
+      else if (action === "attack") { summit(true); return; }
+      else if (action === "retreat") { summit(false); return; }
+      else if (action === "continue") { if (state.screen === "end") return; advance(); return; }
+      render();
+    });
+
+    state = { screen: "menu" };
+    render();
+  </script>
+</body>
+</html>
