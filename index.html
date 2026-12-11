@@ -147,17 +147,22 @@
       startValue: 7,
       maxValue: 9,
       cardsPerChapter: 3,
-      riskSuccessFrom: 4,
       chapters: [
-        { name: "Gran Paradiso", height: "4061 m", country: "Italien", threshold: 3, scene: "Der erste lange Anstieg liegt vor euch.", fact: "Der erste Gipfel ist geschafft. Der Rest der Alpen wartet schon." },
-        { name: "Mont Blanc", height: "4805 m", country: "Frankreich", threshold: 5, scene: "Die Luft wird dünner. Vor euch liegt der höchste Gipfel der Alpen.", fact: "Höchster Berg der Alpen. Die Aussicht ist verdient, die Abfahrt auch." },
-        { name: "Dufourspitze", height: "4634 m", country: "Schweiz", threshold: 5, scene: "Der Fels wird steiler und der Blick reicht weit über die Grenze.", fact: "Die Dufourspitze ist der höchste Gipfel der Schweiz." },
-        { name: "Vorder Grauspitz", height: "2599 m", country: "Liechtenstein", threshold: 3, scene: "Ein kleines Land, ein ernstzunehmender Gipfel.", fact: "Der Vorder Grauspitz ist Liechtensteins höchster Berg." },
-        { name: "Zugspitze", height: "2962 m", country: "Deutschland", threshold: 3, scene: "Auf dem Gipfel ist heute gut was los. Gemeinsam findet ihr euren Weg nach oben.", fact: "Die Zugspitze ist Deutschlands höchster Berg." },
-        { name: "Großglockner", height: "3798 m", country: "Österreich", threshold: 5, scene: "Der Großglockner macht seinem Namen alle Ehre.", fact: "Der Großglockner ist Österreichs höchster Berg." },
-        { name: "Triglav", height: "2864 m", country: "Slowenien", threshold: 3, scene: "Der letzte Gipfel. Noch einmal zusammen anpacken.", fact: "Der Triglav ist Sloweniens höchster Berg und ein nationales Symbol." }
+        { name: "Gran Paradiso", height: "4061 m", country: "Italien", successProbability: 2 / 3, scene: "Der erste lange Anstieg liegt vor euch.", fact: "Der erste Gipfel ist geschafft. Der Rest der Alpen wartet schon." },
+        { name: "Mont Blanc", height: "4805 m", country: "Frankreich", successProbability: 1 / 3, scene: "Die Luft wird dünner. Vor euch liegt der höchste Gipfel der Alpen.", fact: "Höchster Berg der Alpen. Die Aussicht ist verdient, die Abfahrt auch." },
+        { name: "Dufourspitze", height: "4634 m", country: "Schweiz", successProbability: 1 / 3, scene: "Der Fels wird steiler und der Blick reicht weit über die Grenze.", fact: "Die Dufourspitze ist der höchste Gipfel der Schweiz." },
+        { name: "Vorder Grauspitz", height: "2599 m", country: "Liechtenstein", successProbability: 2 / 3, scene: "Ein kleines Land, ein ernstzunehmender Gipfel.", fact: "Der Vorder Grauspitz ist Liechtensteins höchster Berg." },
+        { name: "Zugspitze", height: "2962 m", country: "Deutschland", successProbability: 2 / 3, scene: "Auf dem Gipfel ist heute gut was los. Gemeinsam findet ihr euren Weg nach oben.", fact: "Die Zugspitze ist Deutschlands höchster Berg." },
+        { name: "Großglockner", height: "3798 m", country: "Österreich", successProbability: 1 / 3, scene: "Der Großglockner macht seinem Namen alle Ehre.", fact: "Der Großglockner ist Österreichs höchster Berg." },
+        { name: "Triglav", height: "2864 m", country: "Slowenien", successProbability: 2 / 3, scene: "Der letzte Gipfel. Noch einmal zusammen anpacken.", fact: "Der Triglav ist Sloweniens höchster Berg und ein nationales Symbol." }
       ]
     };
+    const DICE_MAX = 6;
+    const DICE_MIN = 4;
+    if (!Number.isInteger(DICE_MAX) || DICE_MAX < DICE_MIN) {
+      throw new RangeError(`DICE_MAX muss eine ganze Zahl ab ${DICE_MIN} sein.`);
+    }
+    const RISK_SUCCESS_FROM = Math.ceil(DICE_MAX / 2) + 1;
     const ROLES = [
       { id: "cook", name: "Koch", text: "Hält die Vorräte im Blick", joker: "Proviant +3", cue: "Ein Blick in die Taschen könnte sich lohnen." },
       { id: "morale", name: "Moralbooster", text: "Hält die Stimmung oben", joker: "Moral +3", cue: "Ein bisschen Rückenwind für die Laune wäre gut." },
@@ -206,6 +211,12 @@
     let tutorialPointer = null;
 
     const clamp = value => Math.max(0, Math.min(CONFIG.maxValue, value));
+    const rollDie = () => 1 + Math.floor(Math.random() * DICE_MAX);
+    const summitThreshold = chapter => {
+      const successFaces = Math.ceil(CONFIG.chapters[chapter].successProbability * DICE_MAX);
+      return Math.max(2, DICE_MAX - successFaces + 1);
+    };
+    const riskOutcomeLabel = () => `1–${RISK_SUCCESS_FROM - 1} Pech · ${RISK_SUCCESS_FROM}–${DICE_MAX} Glück`;
 
     function escapeHtml(value) {
       return String(value).replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[character]);
@@ -311,11 +322,11 @@
       const die = setInterval(() => {
         ticks++;
         const dieElement = document.querySelector("#die");
-        if (dieElement) dieElement.textContent = 1 + Math.floor(Math.random() * 6);
+        if (dieElement) dieElement.textContent = rollDie();
         if (ticks >= 10) {
           clearInterval(die);
-          const roll = 1 + Math.floor(Math.random() * 6);
-          const outcome = roll >= CONFIG.riskSuccessFrom ? state.currentCard.risk.good : state.currentCard.risk.bad;
+          const roll = rollDie();
+          const outcome = roll >= RISK_SUCCESS_FROM ? state.currentCard.risk.good : state.currentCard.risk.bad;
           finishEvent(outcome, roll);
         }
       }, 75);
@@ -340,12 +351,12 @@
       const die = setInterval(() => {
         ticks++;
         const dieElement = document.querySelector("#die");
-        if (dieElement) dieElement.textContent = 1 + Math.floor(Math.random() * 6);
+        if (dieElement) dieElement.textContent = rollDie();
         if (ticks >= 10) {
           clearInterval(die);
-          state.pendingSummitRoll = 1 + Math.floor(Math.random() * 6);
+          state.pendingSummitRoll = rollDie();
           const energyBonus = state.resources.energy >= 7 ? 1 : 0;
-          state.pendingThreshold = Math.max(2, CONFIG.chapters[state.chapter].threshold - energyBonus);
+          state.pendingThreshold = Math.max(2, summitThreshold(state.chapter) - energyBonus);
           state.rolling = false;
           render();
         }
@@ -460,7 +471,7 @@
       let actions;
       if (state.rolling) actions = `<div class="result-box"><div id="die" class="die rolling">⚄</div><p class="result-copy">Der Würfel rollt …</p></div>`;
       else if (state.result) actions = `<div class="result-box"><div class="die">${state.result.roll ?? "✓"}</div><p class="result-copy">${state.result.copy}</p></div><button class="button" data-action="continue">Weiter</button>`;
-      else actions = `<div class="event-choices"><button class="choice" data-action="safe"><strong><span>Sicher: ${card.safe.label}</span><span>›</span></strong><span>${card.safe.text}</span></button><button class="choice risky" data-action="risk"><strong><span>Riskant: W6</span><span>1–3 Pech · 4–6 Glück</span></strong><span>Vielleicht ein Schub, vielleicht ein Dämpfer.</span></button></div>`;
+      else actions = `<div class="event-choices"><button class="choice" data-action="safe"><strong><span>Sicher: ${card.safe.label}</span><span>›</span></strong><span>${card.safe.text}</span></button><button class="choice risky" data-action="risk"><strong><span>Riskant: 🎲</span><span>${riskOutcomeLabel()}</span></strong><span>Vielleicht ein Schub, vielleicht ein Dämpfer.</span></button></div>`;
       return `<div class="event-count">Radetappe · Ereignis ${state.eventIndex + 1} von ${CONFIG.cardsPerChapter}</div><section class="event-card ${state.result ? "compact-result" : ""}"><span class="eyebrow">Mit ${escapeHtml(state.participants[state.leaderIndex].name)} unterwegs</span><h2>${escapeHtml(card.title)}</h2><p>${escapeHtml(card.text)}</p><p class="leader-strip">${roleFor(state.leadRole).name} · ${escapeHtml(state.participants[state.leaderIndex].name)} hält das Handy</p>${state.notice ? `<p class="notice">${escapeHtml(state.notice)}</p>` : ""}${actions}</section>${!state.result && !state.rolling ? `<button class="button text" data-action="jokers">Joker ansehen</button>` : ""}`;
     }
 
@@ -472,7 +483,7 @@
       else if (state.pendingSummitRoll !== null) actions = `<section class="event-card result-box"><div class="die">${state.pendingSummitRoll}</div><p class="result-copy">Schwelle: ${state.pendingThreshold}. Eine 1 scheitert immer.</p><div class="game-actions">${canUseJoker("rope") ? `<button class="button secondary" data-action="use-joker" data-value="rope">Seilführer-Joker einsetzen</button>` : ""}<button class="button" data-action="accept-summit-roll">Wurf gelten lassen</button></div></section>`;
       else if (state.result) actions = `<section class="event-card result-box"><div class="die">${state.result.roll ?? "↶"}</div><p class="result-copy">${state.result.copy}</p></section><button class="button" data-action="continue">${state.chapter === 6 ? "Auswertung ansehen" : "Nächste Etappe"}</button>`;
       else actions = `<p class="summit-note">${state.resources.energy >= 7 ? "Energiebonus aktiv: Schwelle −1." : "Mit Energie ab 7 sinkt die Gipfelschwelle um 1."} Bei 1 scheitert jeder Wurf.</p><div class="game-actions"><button class="button" data-action="attack">Angreifen · würfeln</button><button class="button secondary" data-action="retreat">Umkehren</button></div>`;
-      return `<div class="event-count">Gipfel ${state.chapter + 1} von 7</div><section class="summit-card"><span class="eyebrow">Mit ${escapeHtml(leader.name)} am Seil</span><h2>${hill.name}</h2><p>${hill.height} · ${hill.country} · W6 ≥ ${hill.threshold}</p><p>${hill.scene}</p></section><p class="leader-strip">${roleFor(state.leadRole).name} · ${escapeHtml(leader.name)} hält das Handy</p>${state.notice ? `<p class="notice">${escapeHtml(state.notice)}</p>` : ""}${actions}${!state.result && !state.rolling && state.pendingSummitRoll === null ? `<button class="button text" data-action="jokers">Joker ansehen</button>` : ""}`;
+      return `<div class="event-count">Gipfel ${state.chapter + 1} von 7</div><section class="summit-card"><span class="eyebrow">Mit ${escapeHtml(leader.name)} am Seil</span><h2>${hill.name}</h2><p>${hill.height} · ${hill.country} · 🎲 ≥ ${summitThreshold(state.chapter)}</p><p>${hill.scene}</p></section><p class="leader-strip">${roleFor(state.leadRole).name} · ${escapeHtml(leader.name)} hält das Handy</p>${state.notice ? `<p class="notice">${escapeHtml(state.notice)}</p>` : ""}${actions}${!state.result && !state.rolling && state.pendingSummitRoll === null ? `<button class="button text" data-action="jokers">Joker ansehen</button>` : ""}`;
     }
 
     function renderGame() {

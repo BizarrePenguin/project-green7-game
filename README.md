@@ -10,7 +10,9 @@ Open [`index.html`](index.html) in a modern mobile or desktop browser. There is 
 
 At the start, each person enters a name and chooses a unique role. Scenarios have a matching lead role; when that role is not in the group, the group picks who takes the phone. The group discusses choices together while the named lead handles the current screen.
 
-Each chapter has three random cycling events followed by a summit. Events offer a safer fixed outcome or a riskier six-sided die roll. At the summit, the group can attempt the climb or turn back. Energy, supplies, and morale are shared across the team; if any value reaches zero, the tour ends.
+Each chapter has three random cycling events followed by a summit. Events offer a safer fixed outcome or a riskier die roll. At the summit, the group can attempt the climb or turn back. Energy, supplies, and morale are shared across the team; if any value reaches zero, the tour ends.
+
+The die has `DICE_MAX` faces (`6` by default). It must be an integer of at least `4`; the risk threshold and each summit's success probability scale with it so the game remains playable at other sizes.
 
 Each role has one Joker per game:
 
