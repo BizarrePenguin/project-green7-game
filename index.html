@@ -59,12 +59,21 @@
     .section-title { font: 500 31px/1 Georgia, serif; color: var(--pine); }
     .section-copy { font-size: 12px; line-height: 1.4; color: var(--muted); }
     .segmented { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .dice-mode { grid-template-columns: repeat(2, 1fr); }
     .segment { height: 42px; background: transparent; border: 1px solid var(--line); border-radius: 4px; font-weight: 800; }
     .segment[aria-pressed="true"] { background: var(--pine); color: var(--white); border-color: var(--pine); }
     .role-list { display: grid; gap: 7px; }
     .player-config { padding: 10px; background: rgba(255,254,249,.7); border: 1px solid var(--line); border-radius: 4px; display: grid; grid-template-columns: 1fr 1.2fr; gap: 7px 9px; align-items: center; }
     .player-config label { color: var(--muted); font-size: 10px; font-weight: 800; }
     .player-config input, .player-config select { width: 100%; min-width: 0; min-height: 40px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 4px; background: var(--white); font-size: 13px; }
+    .setup-group, .dice-settings { padding: 12px; background: rgba(255,254,249,.7); border: 1px solid var(--line); border-radius: 6px; display: grid; gap: 9px; }
+    .setup-group-title { font: 500 21px/1 Georgia, serif; color: var(--pine); }
+    .dice-settings { grid-template-columns: 1fr 1.2fr; align-items: center; }
+    .dice-settings h2, .dice-settings .section-copy { grid-column: 1 / -1; }
+    .dice-settings > div { grid-column: 1 / -1; }
+    .dice-settings label, .roll-entry label { color: var(--muted); font-size: 11px; font-weight: 800; }
+    .dice-settings input, .roll-entry input { width: 100%; min-width: 0; min-height: 40px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 4px; background: var(--white); font-size: 14px; }
+    .roll-entry { display: grid; gap: 8px; }
     .role-description { grid-column: 2; min-height: 13px; color: var(--muted); font-size: 10px; }
     .setup-error { min-height: 15px; color: var(--coral); font-size: 11px; }
     .setup-footer { margin-top: auto; display: grid; gap: 5px; }
@@ -157,12 +166,8 @@
         { name: "Triglav", height: "2864 m", country: "Slowenien", successProbability: 2 / 3, scene: "Der letzte Gipfel. Noch einmal zusammen anpacken.", fact: "Der Triglav ist Sloweniens höchster Berg und ein nationales Symbol." }
       ]
     };
-    const DICE_MAX = 6;
     const DICE_MIN = 4;
-    if (!Number.isInteger(DICE_MAX) || DICE_MAX < DICE_MIN) {
-      throw new RangeError(`DICE_MAX muss eine ganze Zahl ab ${DICE_MIN} sein.`);
-    }
-    const RISK_SUCCESS_FROM = Math.ceil(DICE_MAX / 2) + 1;
+    const DICE_MAX_LIMIT = 100;
     const ROLES = [
       { id: "cook", name: "Koch", text: "Hält die Vorräte im Blick", joker: "Proviant +3", cue: "Ein Blick in die Taschen könnte sich lohnen." },
       { id: "morale", name: "Moralbooster", text: "Hält die Stimmung oben", joker: "Moral +3", cue: "Ein bisschen Rückenwind für die Laune wäre gut." },
@@ -197,9 +202,9 @@
       { title: "Gipfelstau", text: "Kurz vor dem Gipfel wird es eng. Auch hier gibt es offenbar Stoßzeiten.", leadRole: "rope", safe: { label: "Warten und durchatmen", effects: { energy: 1 }, text: "Energie +1" }, risk: { good: { effects: { morale: 2 }, text: "Moral +2" }, bad: { effects: { morale: -2 }, text: "Moral −2" } } }
     ];
     const TUTORIAL = [
-      ["Sieben Gipfel", "Ihr reist als Team durch sieben Alpenländer. Nach jeder Radetappe entscheidet ihr gemeinsam, wie es weitergeht."],
+      ["Sieben Gipfel", "Ihr reist als Team durch sieben Alpenländer. Vor dem Start wählt ihr Würfelgröße und Würfelart; während der Tour könnt ihr sie über das Zahnrad ändern."],
       ["Drei gemeinsame Werte", "Energie, Proviant und Moral gehören allen. Sinkt einer davon auf 0, endet die Tour sofort."],
-      ["Unterwegs", "Bei jedem Ereignis besprecht ihr die sichere oder riskante Option. Die Person am Handy setzt eure gemeinsame Entscheidung um."],
+      ["Unterwegs", "Bei jedem Ereignis besprecht ihr die sichere oder riskante Option. Bei einem analogen Würfel tragt ihr das Ergebnis ein; digital würfelt das Spiel für euch."],
       ["Am Gipfel", "Ihr könnt angreifen oder kostenlos umkehren. Pro Gipfel gibt es einen Versuch. Energie ab 7 senkt die Schwelle um 1; eine 1 scheitert immer."],
       ["Rollen und Joker", "Jede Person wählt eine eigene Rolle. Die passende Rolle übernimmt ein Szenario; fehlt sie, bestimmt ihr die führende Person. Jeder Joker wirkt einmal pro Spiel."]
     ];
@@ -211,12 +216,13 @@
     let tutorialPointer = null;
 
     const clamp = value => Math.max(0, Math.min(CONFIG.maxValue, value));
-    const rollDie = () => 1 + Math.floor(Math.random() * DICE_MAX);
-    const summitThreshold = chapter => {
-      const successFaces = Math.ceil(CONFIG.chapters[chapter].successProbability * DICE_MAX);
-      return Math.max(2, DICE_MAX - successFaces + 1);
+    const rollDie = diceMax => 1 + Math.floor(Math.random() * diceMax);
+    const summitThreshold = (chapter, diceMax = state.diceMax) => {
+      const successFaces = Math.ceil(CONFIG.chapters[chapter].successProbability * diceMax);
+      return Math.max(2, diceMax - successFaces + 1);
     };
-    const riskOutcomeLabel = () => `1–${RISK_SUCCESS_FROM - 1} Pech · ${RISK_SUCCESS_FROM}–${DICE_MAX} Glück`;
+    const riskSuccessFrom = (diceMax = state.diceMax) => Math.ceil(diceMax / 2) + 1;
+    const riskOutcomeLabel = () => `1–${riskSuccessFrom() - 1} Pech · ${riskSuccessFrom()}–${state.diceMax} Glück`;
 
     function escapeHtml(value) {
       return String(value).replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[character]);
@@ -234,7 +240,22 @@
     function roleFor(roleId) { return ROLES.find(role => role.id === roleId); }
     function roleOwnerIndex(roleId) { return state.participants.findIndex(player => player.role === roleId); }
 
+    function diceSettingsError(settings) {
+      if (!Number.isInteger(settings.diceMax) || settings.diceMax < DICE_MIN || settings.diceMax > DICE_MAX_LIMIT) {
+        return `Die Augenzahl muss eine ganze Zahl von ${DICE_MIN} bis ${DICE_MAX_LIMIT} sein.`;
+      }
+      if (!["digital", "physical"].includes(settings.diceMode)) return "Wählt eine Würfelart aus.";
+      return "";
+    }
+
+    function renderDiceSettings(settings, scope) {
+      const error = diceSettingsError(settings);
+      return `<section class="dice-settings"><h2 class="setup-group-title">Würfel</h2><label for="${scope}-dice-max">Maximale Augenzahl</label><input id="${scope}-dice-max" data-dice-max="${scope}" type="number" min="${DICE_MIN}" max="${DICE_MAX_LIMIT}" step="1" value="${escapeHtml(settings.diceMax)}"><p class="section-copy">Ganze Zahl von ${DICE_MIN} bis ${DICE_MAX_LIMIT}.</p><div><p class="section-copy"><strong>Würfelart</strong></p><div class="segmented dice-mode" aria-label="Würfelart"><button class="segment" data-action="dice-mode" data-scope="${scope}" data-value="digital" aria-pressed="${settings.diceMode === "digital"}">Digital</button><button class="segment" data-action="dice-mode" data-scope="${scope}" data-value="physical" aria-pressed="${settings.diceMode === "physical"}">Analog</button></div><p class="section-copy">${settings.diceMode === "physical" ? "Ihr würfelt selbst und tragt das Ergebnis ein." : "Das Spiel würfelt für euch."}</p></div><p class="setup-error" data-dice-error="${scope}" role="status">${scope === "modal" ? error : ""}</p></section>`;
+    }
+
     function setupError() {
+      const diceError = diceSettingsError(state);
+      if (diceError) return diceError;
       const normalizedNames = state.participants.map(player => player.name.trim().toLocaleLowerCase());
       if (state.participants.some(player => !player.name.trim())) return "Gebt allen einen Namen.";
       if (new Set(normalizedNames).size !== normalizedNames.length) return "Jeder Name muss eindeutig sein.";
@@ -245,18 +266,31 @@
 
     function openSetup() {
       const participants = state.participants?.map(player => ({ ...player })) ?? [];
-      state = { screen: "setup", playerCount: Math.max(2, Math.min(5, participants.length || 3)), participants };
+      state = {
+        screen: "setup",
+        playerCount: Math.max(2, Math.min(5, participants.length || 3)),
+        participants,
+        diceMax: state.diceMax ?? 6,
+        diceMode: state.diceMode ?? "digital"
+      };
       while (state.participants.length < state.playerCount) state.participants.push({ name: "", role: "" });
       state.participants.length = state.playerCount;
       modal = null;
       render();
     }
 
+    function openDiceSettings() {
+      if (state.screen !== "game") return;
+      modal = { type: "dice-settings", diceMax: state.diceMax, diceMode: state.diceMode };
+      render();
+    }
+
     function newGame(participants) {
+      const { diceMax, diceMode } = state;
       state = {
-        screen: "game", participants: participants.map(player => ({ ...player })), resources: { energy: CONFIG.startValue, food: CONFIG.startValue, morale: CONFIG.startValue },
+        screen: "game", participants: participants.map(player => ({ ...player })), diceMax, diceMode, resources: { energy: CONFIG.startValue, food: CONFIG.startValue, morale: CONFIG.startValue },
         deck: shuffled(CARDS), chapter: 0, eventIndex: 0, phase: "event", currentCard: null,
-        result: null, rolling: false, pendingSummitRoll: null, pendingThreshold: null,
+        result: null, rolling: false, awaitingPhysicalRoll: false, activeRollDiceMax: null, activeRiskSuccessFrom: null, rollInputError: "", pendingSummitRoll: null, pendingSummitDiceMax: null, pendingThreshold: null,
         summits: 0, chaptersCompleted: 0, resolved: false, leaderConfirmed: false,
         leaderIndex: -1, leadHistory: [], usedJokers: Object.fromEntries(ROLES.map(role => [role.id, false])), notice: ""
       };
@@ -305,6 +339,10 @@
       changeResources(outcome.effects);
       state.result = { roll, copy: `${prefix}${roll ? `${roll} gewürfelt: ` : ""}${outcome.text}.` };
       state.rolling = false;
+      state.awaitingPhysicalRoll = false;
+      state.activeRollDiceMax = null;
+      state.activeRiskSuccessFrom = null;
+      state.rollInputError = "";
       state.resolved = true;
       render();
     }
@@ -315,6 +353,16 @@
         finishEvent(state.currentCard.safe, null, "Sicher gewählt: ");
         return;
       }
+      if (state.diceMode === "physical") {
+        state.awaitingPhysicalRoll = true;
+        state.activeRollDiceMax = state.diceMax;
+        state.activeRiskSuccessFrom = riskSuccessFrom(state.diceMax);
+        state.rollInputError = "";
+        render();
+        return;
+      }
+      const rollDiceMax = state.diceMax;
+      const successFrom = riskSuccessFrom(rollDiceMax);
       state.rolling = true;
       state.result = null;
       render();
@@ -322,11 +370,11 @@
       const die = setInterval(() => {
         ticks++;
         const dieElement = document.querySelector("#die");
-        if (dieElement) dieElement.textContent = rollDie();
+        if (dieElement) dieElement.textContent = rollDie(rollDiceMax);
         if (ticks >= 10) {
           clearInterval(die);
-          const roll = rollDie();
-          const outcome = roll >= RISK_SUCCESS_FROM ? state.currentCard.risk.good : state.currentCard.risk.bad;
+          const roll = rollDie(rollDiceMax);
+          const outcome = roll >= successFrom ? state.currentCard.risk.good : state.currentCard.risk.bad;
           finishEvent(outcome, roll);
         }
       }, 75);
@@ -336,31 +384,73 @@
       state.phase = "summit";
       state.result = null;
       state.resolved = false;
+      state.awaitingPhysicalRoll = false;
+      state.activeRollDiceMax = null;
+      state.activeRiskSuccessFrom = null;
       state.pendingSummitRoll = null;
+      state.pendingSummitDiceMax = null;
+      state.pendingThreshold = null;
       state.notice = "";
       prepareLeader("rope");
     }
 
     function startSummitRoll() {
       if (state.rolling || state.resolved || !state.leaderConfirmed) return;
+      if (state.diceMode === "physical") {
+        state.awaitingPhysicalRoll = true;
+        state.activeRollDiceMax = state.diceMax;
+        state.rollInputError = "";
+        state.pendingSummitRoll = null;
+        state.pendingSummitDiceMax = null;
+        state.result = null;
+        render();
+        return;
+      }
+      const rollDiceMax = state.diceMax;
+      const threshold = Math.max(2, summitThreshold(state.chapter, rollDiceMax) - (state.resources.energy >= 7 ? 1 : 0));
       state.rolling = true;
       state.pendingSummitRoll = null;
+      state.pendingSummitDiceMax = null;
       state.result = null;
       render();
       let ticks = 0;
       const die = setInterval(() => {
         ticks++;
         const dieElement = document.querySelector("#die");
-        if (dieElement) dieElement.textContent = rollDie();
+        if (dieElement) dieElement.textContent = rollDie(rollDiceMax);
         if (ticks >= 10) {
           clearInterval(die);
-          state.pendingSummitRoll = rollDie();
-          const energyBonus = state.resources.energy >= 7 ? 1 : 0;
-          state.pendingThreshold = Math.max(2, summitThreshold(state.chapter) - energyBonus);
+          state.pendingSummitRoll = rollDie(rollDiceMax);
+          state.pendingSummitDiceMax = rollDiceMax;
+          state.pendingThreshold = threshold;
           state.rolling = false;
           render();
         }
       }, 75);
+    }
+
+    function submitPhysicalRoll() {
+      if (!state.awaitingPhysicalRoll) return;
+      const diceMax = state.activeRollDiceMax;
+      const roll = Number(app.querySelector("#physical-roll")?.value);
+      if (!Number.isInteger(roll) || roll < 1 || roll > diceMax) {
+        state.rollInputError = `Gebt eine ganze Zahl von 1 bis ${diceMax} ein.`;
+        render();
+        return;
+      }
+      state.awaitingPhysicalRoll = false;
+      state.rollInputError = "";
+      if (state.phase === "event") {
+        const outcome = roll >= state.activeRiskSuccessFrom ? state.currentCard.risk.good : state.currentCard.risk.bad;
+        finishEvent(outcome, roll);
+        return;
+      }
+      state.pendingSummitRoll = roll;
+      state.pendingSummitDiceMax = diceMax;
+      const energyBonus = state.resources.energy >= 7 ? 1 : 0;
+      state.pendingThreshold = Math.max(2, summitThreshold(state.chapter, diceMax) - energyBonus);
+      state.activeRollDiceMax = null;
+      render();
     }
 
     function finalizeSummitRoll() {
@@ -374,6 +464,7 @@
       if (!success) changeResources({ energy: -3, morale: -1 });
       state.result = { roll, copy: success ? `Geschafft! ${roll} reicht für den Gipfel (Schwelle ${threshold}). ${hill.fact}` : `${roll} reicht nicht; Energie −3, Moral −1. Schwelle war ${threshold}. ${hill.fact}`, summit: true };
       state.pendingSummitRoll = null;
+      state.pendingSummitDiceMax = null;
       state.pendingThreshold = null;
       state.resolved = true;
       render();
@@ -410,7 +501,7 @@
       if (state.screen !== "game" || state.usedJokers[roleId] || roleOwnerIndex(roleId) < 0) return false;
       if (roleId === "cook") return state.resources.food < CONFIG.maxValue;
       if (roleId === "morale") return state.resources.morale < CONFIG.maxValue;
-      if (roleId === "mechanic") return state.phase === "event" && state.leaderConfirmed && !state.resolved && !state.rolling;
+      if (roleId === "mechanic") return state.phase === "event" && state.leaderConfirmed && !state.resolved && !state.rolling && !state.awaitingPhysicalRoll;
       if (roleId === "navigator") return state.phase === "event" && !state.leaderConfirmed && !state.resolved && state.deck.length > 0;
       if (roleId === "rope") return state.phase === "summit" && state.pendingSummitRoll !== null;
       return false;
@@ -448,9 +539,10 @@
 
     function renderSetup() {
       const error = setupError();
-      return shell(`<main class="setup-screen"><span class="eyebrow">Bevor es losgeht</span><h1 class="section-title">Euer Team</h1><p class="section-copy">Gebt euch Namen und sucht je eine eigene Rolle aus. Bei passenden Situationen geht das Handy an diese Person.</p>
-        <div class="segmented" aria-label="Gruppengröße">${[2,3,4,5].map(count => `<button class="segment" data-action="players" data-value="${count}" aria-pressed="${state.playerCount === count}">${count}</button>`).join("")}</div>
-        <div class="role-list">${state.participants.map((player, index) => `<div class="player-config"><label for="player-name-${index}">Name</label><input id="player-name-${index}" data-player-name="${index}" maxlength="18" autocomplete="name" placeholder="Name" value="${escapeHtml(player.name)}"><label for="player-role-${index}">Rolle</label><select id="player-role-${index}" data-player-role="${index}"><option value="">Rolle wählen</option>${ROLES.map(role => { const taken = state.participants.some((other, otherIndex) => otherIndex !== index && other.role === role.id); return `<option value="${role.id}" ${player.role === role.id ? "selected" : ""} ${taken ? "disabled" : ""}>${role.name}${taken ? " · vergeben" : ""}</option>`; }).join("")}</select><span class="role-description">${player.role ? escapeHtml(roleFor(player.role).text) : ""}</span></div>`).join("")}</div>
+      return shell(`<main class="setup-screen"><span class="eyebrow">Bevor es losgeht</span><h1 class="section-title">Spiel vorbereiten</h1><p class="section-copy">Stellt euer Team und die Würfelregeln für diese Tour ein.</p>
+        <section class="setup-group"><h2 class="setup-group-title">Team</h2><p class="section-copy">Gruppengröße und Rollen</p><div class="segmented" aria-label="Gruppengröße">${[2,3,4,5].map(count => `<button class="segment" data-action="players" data-value="${count}" aria-pressed="${state.playerCount === count}">${count}</button>`).join("")}</div>
+        <div class="role-list">${state.participants.map((player, index) => `<div class="player-config"><label for="player-name-${index}">Name</label><input id="player-name-${index}" data-player-name="${index}" maxlength="18" autocomplete="name" placeholder="Name" value="${escapeHtml(player.name)}"><label for="player-role-${index}">Rolle</label><select id="player-role-${index}" data-player-role="${index}"><option value="">Rolle wählen</option>${ROLES.map(role => { const taken = state.participants.some((other, otherIndex) => otherIndex !== index && other.role === role.id); return `<option value="${role.id}" ${player.role === role.id ? "selected" : ""} ${taken ? "disabled" : ""}>${role.name}${taken ? " · vergeben" : ""}</option>`; }).join("")}</select><span class="role-description">${player.role ? escapeHtml(roleFor(player.role).text) : ""}</span></div>`).join("")}</div></section>
+        ${renderDiceSettings(state, "setup")}
         <p class="setup-error" role="status">${error}</p><div class="setup-footer"><button class="button" data-action="begin-game" ${error ? "disabled" : ""}>Auf geht's</button><button class="button text" data-action="menu">Zurück</button></div></main>`);
     }
 
@@ -468,29 +560,33 @@
 
     function renderEvent() {
       const card = state.currentCard;
+      const activeDiceMax = state.activeRollDiceMax ?? state.diceMax;
       let actions;
-      if (state.rolling) actions = `<div class="result-box"><div id="die" class="die rolling">⚄</div><p class="result-copy">Der Würfel rollt …</p></div>`;
+      if (state.awaitingPhysicalRoll) actions = `<div class="result-box roll-entry"><p class="result-copy">Würfelt mit eurem Würfel und tragt das Ergebnis ein (1–${activeDiceMax}).</p><label for="physical-roll">Gewürfelte Augenzahl</label><input id="physical-roll" type="number" min="1" max="${activeDiceMax}" step="1" inputmode="numeric"><button class="button" data-action="submit-physical-roll">Ergebnis bestätigen</button>${state.rollInputError ? `<p class="setup-error" role="alert">${escapeHtml(state.rollInputError)}</p>` : ""}</div>`;
+      else if (state.rolling) actions = `<div class="result-box"><div id="die" class="die rolling">⚄</div><p class="result-copy">Der Würfel rollt …</p></div>`;
       else if (state.result) actions = `<div class="result-box"><div class="die">${state.result.roll ?? "✓"}</div><p class="result-copy">${state.result.copy}</p></div><button class="button" data-action="continue">Weiter</button>`;
       else actions = `<div class="event-choices"><button class="choice" data-action="safe"><strong><span>Sicher: ${card.safe.label}</span><span>›</span></strong><span>${card.safe.text}</span></button><button class="choice risky" data-action="risk"><strong><span>Riskant: 🎲</span><span>${riskOutcomeLabel()}</span></strong><span>Vielleicht ein Schub, vielleicht ein Dämpfer.</span></button></div>`;
-      return `<div class="event-count">Radetappe · Ereignis ${state.eventIndex + 1} von ${CONFIG.cardsPerChapter}</div><section class="event-card ${state.result ? "compact-result" : ""}"><span class="eyebrow">Mit ${escapeHtml(state.participants[state.leaderIndex].name)} unterwegs</span><h2>${escapeHtml(card.title)}</h2><p>${escapeHtml(card.text)}</p><p class="leader-strip">${roleFor(state.leadRole).name} · ${escapeHtml(state.participants[state.leaderIndex].name)} hält das Handy</p>${state.notice ? `<p class="notice">${escapeHtml(state.notice)}</p>` : ""}${actions}</section>${!state.result && !state.rolling ? `<button class="button text" data-action="jokers">Joker ansehen</button>` : ""}`;
+      return `<div class="event-count">Radetappe · Ereignis ${state.eventIndex + 1} von ${CONFIG.cardsPerChapter}</div><section class="event-card ${state.result ? "compact-result" : ""}"><span class="eyebrow">Mit ${escapeHtml(state.participants[state.leaderIndex].name)} unterwegs</span><h2>${escapeHtml(card.title)}</h2><p>${escapeHtml(card.text)}</p><p class="leader-strip">${roleFor(state.leadRole).name} · ${escapeHtml(state.participants[state.leaderIndex].name)} hält das Handy</p>${state.notice ? `<p class="notice">${escapeHtml(state.notice)}</p>` : ""}${actions}</section>${!state.result && !state.rolling && !state.awaitingPhysicalRoll ? `<button class="button text" data-action="jokers">Joker ansehen</button>` : ""}`;
     }
 
     function renderSummit() {
       const hill = CONFIG.chapters[state.chapter];
       const leader = state.participants[state.leaderIndex];
+      const activeDiceMax = state.activeRollDiceMax ?? state.pendingSummitDiceMax ?? state.diceMax;
       let actions;
-      if (state.rolling) actions = `<section class="event-card result-box"><div id="die" class="die rolling">⚄</div><p class="result-copy">Der Würfel rollt …</p></section>`;
+      if (state.awaitingPhysicalRoll) actions = `<section class="event-card result-box roll-entry"><p class="result-copy">Würfelt mit eurem Würfel und tragt das Ergebnis ein (1–${activeDiceMax}).</p><label for="physical-roll">Gewürfelte Augenzahl</label><input id="physical-roll" type="number" min="1" max="${activeDiceMax}" step="1" inputmode="numeric"><button class="button" data-action="submit-physical-roll">Ergebnis bestätigen</button>${state.rollInputError ? `<p class="setup-error" role="alert">${escapeHtml(state.rollInputError)}</p>` : ""}</section>`;
+      else if (state.rolling) actions = `<section class="event-card result-box"><div id="die" class="die rolling">⚄</div><p class="result-copy">Der Würfel rollt …</p></section>`;
       else if (state.pendingSummitRoll !== null) actions = `<section class="event-card result-box"><div class="die">${state.pendingSummitRoll}</div><p class="result-copy">Schwelle: ${state.pendingThreshold}. Eine 1 scheitert immer.</p><div class="game-actions">${canUseJoker("rope") ? `<button class="button secondary" data-action="use-joker" data-value="rope">Seilführer-Joker einsetzen</button>` : ""}<button class="button" data-action="accept-summit-roll">Wurf gelten lassen</button></div></section>`;
       else if (state.result) actions = `<section class="event-card result-box"><div class="die">${state.result.roll ?? "↶"}</div><p class="result-copy">${state.result.copy}</p></section><button class="button" data-action="continue">${state.chapter === 6 ? "Auswertung ansehen" : "Nächste Etappe"}</button>`;
-      else actions = `<p class="summit-note">${state.resources.energy >= 7 ? "Energiebonus aktiv: Schwelle −1." : "Mit Energie ab 7 sinkt die Gipfelschwelle um 1."} Bei 1 scheitert jeder Wurf.</p><div class="game-actions"><button class="button" data-action="attack">Angreifen · würfeln</button><button class="button secondary" data-action="retreat">Umkehren</button></div>`;
-      return `<div class="event-count">Gipfel ${state.chapter + 1} von 7</div><section class="summit-card"><span class="eyebrow">Mit ${escapeHtml(leader.name)} am Seil</span><h2>${hill.name}</h2><p>${hill.height} · ${hill.country} · 🎲 ≥ ${summitThreshold(state.chapter)}</p><p>${hill.scene}</p></section><p class="leader-strip">${roleFor(state.leadRole).name} · ${escapeHtml(leader.name)} hält das Handy</p>${state.notice ? `<p class="notice">${escapeHtml(state.notice)}</p>` : ""}${actions}${!state.result && !state.rolling && state.pendingSummitRoll === null ? `<button class="button text" data-action="jokers">Joker ansehen</button>` : ""}`;
+      else actions = `<p class="summit-note">${state.resources.energy >= 7 ? "Energiebonus aktiv: Schwelle −1." : "Mit Energie ab 7 sinkt die Gipfelschwelle um 1."} Bei 1 scheitert jeder Wurf.</p><div class="game-actions"><button class="button" data-action="attack">${state.diceMode === "physical" ? "Angreifen · selbst würfeln" : "Angreifen · würfeln"}</button><button class="button secondary" data-action="retreat">Umkehren</button></div>`;
+      return `<div class="event-count">Gipfel ${state.chapter + 1} von 7</div><section class="summit-card"><span class="eyebrow">Mit ${escapeHtml(leader.name)} am Seil</span><h2>${hill.name}</h2><p>${hill.height} · ${hill.country} · 🎲 ≥ ${summitThreshold(state.chapter, activeDiceMax)}</p><p>${hill.scene}</p></section><p class="leader-strip">${roleFor(state.leadRole).name} · ${escapeHtml(leader.name)} hält das Handy</p>${state.notice ? `<p class="notice">${escapeHtml(state.notice)}</p>` : ""}${actions}${!state.result && !state.rolling && !state.awaitingPhysicalRoll && state.pendingSummitRoll === null ? `<button class="button text" data-action="jokers">Joker ansehen</button>` : ""}`;
     }
 
     function renderGame() {
       const hill = CONFIG.chapters[state.chapter];
       const progress = CONFIG.chapters.map((chapter, index) => `<i title="${chapter.name}" class="${index < state.chaptersCompleted ? "done" : ""}"></i>`).join("");
       const content = state.leaderConfirmed ? (state.phase === "event" ? renderEvent() : renderSummit()) : renderLeaderPrompt();
-      return shell(`<main class="game-screen"><div class="game-top"><div><h1 class="chapter-name">${hill.name}</h1><p class="chapter-meta">Kapitel ${state.chapter + 1} / 7 · ${escapeHtml(state.participants.map(player => player.name).join(", "))}</p></div><div class="progress" aria-label="${state.summits} von 7 Gipfeln">${progress}</div></div>${resourceMarkup()}${content}</main>`, true, true, true);
+      return shell(`<main class="game-screen"><div class="game-top"><div><h1 class="chapter-name">${hill.name}</h1><p class="chapter-meta">Kapitel ${state.chapter + 1} / 7 · ${escapeHtml(state.participants.map(player => player.name).join(", "))}</p></div><div class="progress" aria-label="${state.summits} von 7 Gipfeln">${progress}</div></div>${resourceMarkup()}${content}</main>`, true, true, true, true);
     }
 
     function renderEnd() {
@@ -536,8 +632,13 @@
       return `<div class="modal-backdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><h2 id="modal-title">Wer hat was geführt?</h2><button class="icon-button" data-action="close-modal" aria-label="Schließen">×</button></div><div class="lead-log">${summaries}</div></section></div>`;
     }
 
+    function renderDiceSettingsModal() {
+      return `<div class="modal-backdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><h2 id="modal-title">Würfeleinstellungen</h2><button class="icon-button" data-action="cancel-settings" aria-label="Schließen">×</button></div><p class="modal-copy">Die Änderungen gelten ab dem nächsten Wurf. Ein bereits begonnener Wurf bleibt unverändert.</p>${renderDiceSettings(modal, "modal")}<div class="modal-foot"><button class="button secondary" data-action="cancel-settings">Abbrechen</button><button class="button" data-action="save-settings" ${diceSettingsError(modal) ? "disabled" : ""}>Übernehmen</button></div></section></div>`;
+    }
+
     function renderModal() {
       if (!modal) return "";
+      if (modal.type === "dice-settings") return renderDiceSettingsModal();
       if (modal.type === "exit") return `<div class="modal-backdrop"><section class="modal" role="alertdialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><h2 id="modal-title">Tour beenden?</h2></div><p class="modal-copy">Euer bisheriger Fortschritt geht verloren.</p><div class="modal-foot"><button class="button secondary" data-action="cancel-exit">Weiterspielen</button><button class="button danger" data-action="confirm-exit">Tour beenden</button></div></section></div>`;
       if (modal.type === "tutorial") return renderTutorialModal();
       if (modal.type === "jokers") return renderJokersModal();
@@ -554,15 +655,33 @@
       app.insertAdjacentHTML("beforeend", renderModal());
       const beginButton = app.querySelector('[data-action="begin-game"]');
       if (beginButton) beginButton.disabled = Boolean(setupError());
+      const saveSettingsButton = app.querySelector('[data-action="save-settings"]');
+      if (saveSettingsButton) saveSettingsButton.disabled = Boolean(diceSettingsError(modal));
     }
 
     app.addEventListener("input", event => {
-      const input = event.target.closest("[data-player-name]");
-      if (!input || state.screen !== "setup") return;
-      state.participants[Number(input.dataset.playerName)].name = input.value;
+      const diceInput = event.target.closest("[data-dice-max]");
+      if (diceInput) {
+        const value = diceInput.value === "" ? NaN : Number(diceInput.value);
+        if (diceInput.dataset.diceMax === "modal" && modal?.type === "dice-settings") {
+          modal.diceMax = value;
+          const error = diceSettingsError(modal);
+          app.querySelector('[data-dice-error="modal"]').textContent = error;
+          app.querySelector('[data-action="save-settings"]').disabled = Boolean(error);
+        } else if (diceInput.dataset.diceMax === "setup" && state.screen === "setup") {
+          state.diceMax = value;
+          const error = setupError();
+          app.querySelector('[data-action="begin-game"]').disabled = Boolean(error);
+          app.querySelector(".setup-error[role='status']").textContent = error;
+        }
+        return;
+      }
+      const nameInput = event.target.closest("[data-player-name]");
+      if (!nameInput || state.screen !== "setup") return;
+      state.participants[Number(nameInput.dataset.playerName)].name = nameInput.value;
       const error = setupError();
       app.querySelector('[data-action="begin-game"]').disabled = Boolean(error);
-      app.querySelector(".setup-error").textContent = error;
+      app.querySelector(".setup-screen > .setup-error").textContent = error;
     });
 
     app.addEventListener("change", event => {
@@ -601,11 +720,24 @@
         state.participants.length = count;
         state.playerCount = count;
       }
+      else if (action === "dice-mode") {
+        if (button.dataset.scope === "modal" && modal?.type === "dice-settings") modal.diceMode = button.dataset.value;
+        else state.diceMode = button.dataset.value;
+      }
+      else if (action === "settings") { openDiceSettings(); return; }
+      else if (action === "save-settings") {
+        if (modal?.type !== "dice-settings" || diceSettingsError(modal)) return;
+        state.diceMax = modal.diceMax;
+        state.diceMode = modal.diceMode;
+        modal = null;
+      }
+      else if (action === "cancel-settings") modal = null;
       else if (action === "begin-game") { if (setupError()) return; newGame(state.participants); return; }
       else if (action === "confirm-leader") { confirmLeader(); return; }
       else if (action === "choose-leader") { confirmLeader(Number(button.dataset.value)); return; }
       else if (action === "safe") { applyCard(true); return; }
       else if (action === "risk") { applyCard(false); return; }
+      else if (action === "submit-physical-roll") { submitPhysicalRoll(); return; }
       else if (action === "attack") { startSummitRoll(); return; }
       else if (action === "retreat") { retreatFromSummit(); return; }
       else if (action === "accept-summit-roll") { finalizeSummitRoll(); return; }
@@ -625,8 +757,8 @@
       if (event.key === "Escape" && modal) { modal = null; render(); }
     });
 
-    function shell(content, help = false, jokerButton = false, exitButton = false) {
-      return `<div class="shell"><div class="topline"><div class="brand"><span class="brand-mark">↟</span> Project Green 7</div><div class="top-actions">${exitButton ? `<button class="icon-button" data-action="exit" aria-label="Tour beenden" title="Tour beenden">×</button>` : ""}${jokerButton ? `<button class="icon-button" data-action="jokers" aria-label="Joker ansehen" title="Joker ansehen">✳</button>` : ""}${help ? `<button class="icon-button" data-action="tutorial" aria-label="Hilfe öffnen">?</button>` : ""}</div></div>${content}</div>`;
+    function shell(content, help = false, jokerButton = false, exitButton = false, settingsButton = false) {
+      return `<div class="shell"><div class="topline"><div class="brand"><span class="brand-mark">↟</span> Project Green 7</div><div class="top-actions">${exitButton ? `<button class="icon-button" data-action="exit" aria-label="Tour beenden" title="Tour beenden">×</button>` : ""}${settingsButton ? `<button class="icon-button" data-action="settings" aria-label="Würfeleinstellungen ändern" title="Würfeleinstellungen">⚙</button>` : ""}${jokerButton ? `<button class="icon-button" data-action="jokers" aria-label="Joker ansehen" title="Joker ansehen">✳</button>` : ""}${help ? `<button class="icon-button" data-action="tutorial" aria-label="Hilfe öffnen">?</button>` : ""}</div></div>${content}</div>`;
     }
 
     function resourceMarkup() {

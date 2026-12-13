@@ -12,7 +12,7 @@ At the start, each person enters a name and chooses a unique role. Scenarios hav
 
 Each chapter has three random cycling events followed by a summit. Events offer a safer fixed outcome or a riskier die roll. At the summit, the group can attempt the climb or turn back. Energy, supplies, and morale are shared across the team; if any value reaches zero, the tour ends.
 
-The die has `DICE_MAX` faces (`6` by default). It must be an integer of at least `4`; the risk threshold and each summit's success probability scale with it so the game remains playable at other sizes.
+Before starting, choose the die's maximum face value (an integer from 4 to 100) and whether the game rolls digitally or you use a physical die and enter its result. The default is a six-sided digital die. Risk and summit thresholds scale with the chosen size. The settings icon during a game lets you change these options; changes take effect on the next roll.
 
 Each role has one Joker per game:
 
