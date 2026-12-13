@@ -1,6 +1,6 @@
 # Project Green 7
 
-A small cooperative alpine adventure inspired by the Project Green 7 tour. Players travel together by bike and on foot, manage shared supplies, and see how many of the seven highest peaks in the Alpine countries they can reach.
+A retro pixel-art cooperative alpine adventure inspired by the Project Green 7 tour. Players travel together by bike and on foot, manage shared supplies, and see how many of the seven highest peaks in the Alpine countries they can reach.
 
 The game is in German and designed for one phone passed around a group of 2 to 5 people. It is a personal, lightweight project.
 

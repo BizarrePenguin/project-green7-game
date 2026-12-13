@@ -1,4 +1,6 @@
 const CONFIG = {
+  subtitle: "7 Gipfel, 7 Länder - by fair means",
+  banner: "Eine Pixel Art Reise durch die Alpen",
   startValue: 7,
   maxValue: 9,
   cardsPerChapter: 3,
@@ -377,8 +379,17 @@ function useJoker(roleId) {
 
 function renderMenu() {
   return shell(`<main class="menu-screen">
-    <div class="hero-art" aria-label="Illustration einer Alpenlandschaft"><svg viewBox="0 0 600 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="600" height="320" fill="#dce8d3"/><circle cx="468" cy="72" r="34" fill="#f0bf55"/><path d="M0 235 135 73l89 106 103-139 169 195 104-82v167H0Z" fill="#8dab92"/><path d="m94 122 41-49 37 44-21-5-16 17-17-20Z M281 91l46-51 49 57-28-10-19 18-21-17Z" fill="#fffef9"/><path d="M0 250 140 151l81 65 93-89 126 116 80-50 80 46v81H0Z" fill="#47755b"/><path d="M0 284q100-40 200 0t200 0 200 0v36H0Z" fill="#a9d36b"/></svg><span class="hero-label">by fair means</span></div>
-    <div><h1>Immer<br>weiter.</h1><p class="subtitle">Sieben Länder. Sieben Gipfel. Ein Team,<br>ein Radweg nach dem anderen.</p></div>
+    <div class="hero-art" aria-label="Pixelillustration einer Alpenroute"><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" aria-hidden="true">
+      <rect width="160" height="90" fill="#8fd0d0"/><rect x="122" y="20" width="12" height="12" fill="#ffd166"/><rect x="118" y="24" width="20" height="4" fill="#ffd166"/><rect x="126" y="16" width="4" height="20" fill="#ffd166"/>
+      <path d="M0 59h18V47h10V35h10V25h12V37h8v8h10v14h15V47h8V30h9V18h13V30h8v10h9v12h12v7h10v31H0Z" fill="#698f87"/>
+      <path d="M34 36h8V28h10v8h-6v8h-8v-4h-4Zm51 9h8V34h8V22h10v12h-6v8h-8v8h-8v5h-4Z" fill="#f2e8c9"/>
+      <path d="M0 67h20V58h16v7h13V51h10v8h16v8h16V58h13v9h15v-7h14v7h17v23H0Z" fill="#355b4b"/>
+      <path d="M0 79h18v-5h12v5h12v-4h14v4h12v-5h14v5h16v-4h12v4h13v-5h13v5h16v11H0Z" fill="#c38b52"/>
+      <path d="M0 86h160v4H0Z" fill="#e2b96f"/>
+      <rect x="28" y="66" width="4" height="8" fill="#f4e3b1"/><rect x="25" y="64" width="10" height="3" fill="#f4e3b1"/><rect x="29" y="61" width="3" height="5" fill="#d66b50"/>
+      <rect x="126" y="48" width="3" height="10" fill="#f4e3b1"/><rect x="124" y="45" width="7" height="4" fill="#d66b50"/>
+    </svg><span class="hero-label">${CONFIG.banner}</span></div>
+    <div class="title-card"><span class="eyebrow">A CO-OP ADVENTURE</span><h1>Immer weiter</h1><p class="subtitle">${CONFIG.subtitle}</p></div>
     <div class="menu-actions"><button class="button" data-action="setup">Neues Spiel</button><button class="button secondary" data-action="tutorial">So wird gespielt</button><button class="button text" data-action="about">Über das Spiel</button></div><p class="menu-foot">Ein kooperatives Alpen-Abenteuer</p>
   </main>`);
 }
@@ -401,7 +412,7 @@ function renderLeaderPrompt() {
   const leadPrompt = owner
     ? `<span class="leader-role">${role.name}</span><p class="leader-cue">${role.cue}</p><p class="leader-cue"><strong>${escapeHtml(owner.name)}</strong>, das sieht nach deinem Moment aus.</p><button class="button" data-action="confirm-leader">Ich übernehme</button>`
     : `<p class="leader-cue">${role.name} ist heute nicht dabei. Wer nimmt diesen Abschnitt in die Hand?</p><div class="leader-options">${state.participants.map((player, index) => `<button class="button secondary" data-action="choose-leader" data-value="${index}">${escapeHtml(player.name)}</button>`).join("")}</div>`;
-  return `<section class="leader-card"><span class="eyebrow">${isEvent ? "Auf der Etappe" : "Am Gipfel"}</span><h2>${escapeHtml(title)}</h2><p class="leader-cue">${escapeHtml(scene)}</p>${leadPrompt}</section>`;
+  return `<section class="leader-card"><div class="scene-strip" aria-hidden="true"></div><span class="eyebrow">${isEvent ? "Auf der Etappe" : "Am Gipfel"}</span><h2>${escapeHtml(title)}</h2><p class="leader-cue">${escapeHtml(scene)}</p>${leadPrompt}</section>`;
 }
 
 function renderEvent() {
@@ -412,7 +423,7 @@ function renderEvent() {
   else if (state.rolling) actions = `<div class="result-box"><div id="die" class="die rolling">⚄</div><p class="result-copy">Der Würfel rollt …</p></div>`;
   else if (state.result) actions = `<div class="result-box"><div class="die">${state.result.roll ?? "✓"}</div><p class="result-copy">${state.result.copy}</p></div><button class="button" data-action="continue">Weiter</button>`;
   else actions = `<div class="event-choices"><button class="choice" data-action="safe"><strong><span>Sicher: ${card.safe.label}</span><span>›</span></strong><span>${card.safe.text}</span></button><button class="choice risky" data-action="risk"><strong><span>Riskant: 🎲</span><span>${riskOutcomeLabel()}</span></strong><span>Vielleicht ein Schub, vielleicht ein Dämpfer.</span></button></div>`;
-  return `<div class="event-count">Radetappe · Ereignis ${state.eventIndex + 1} von ${CONFIG.cardsPerChapter}</div><section class="event-card ${state.result ? "compact-result" : ""}"><span class="eyebrow">Mit ${escapeHtml(state.participants[state.leaderIndex].name)} unterwegs</span><h2>${escapeHtml(card.title)}</h2><p>${escapeHtml(card.text)}</p><p class="leader-strip">${roleFor(state.leadRole).name} · ${escapeHtml(state.participants[state.leaderIndex].name)} hält das Handy</p>${state.notice ? `<p class="notice">${escapeHtml(state.notice)}</p>` : ""}${actions}</section>${!state.result && !state.rolling && !state.awaitingPhysicalRoll ? `<button class="button text" data-action="jokers">Joker ansehen</button>` : ""}`;
+  return `<section class="event-card ${state.result ? "compact-result" : ""}"><div class="scene-strip" aria-hidden="true"></div><span class="eyebrow">Mit ${escapeHtml(state.participants[state.leaderIndex].name)} unterwegs</span><h2>${escapeHtml(card.title)}</h2><p>${escapeHtml(card.text)}</p><p class="leader-strip">${roleFor(state.leadRole).name} · ${escapeHtml(state.participants[state.leaderIndex].name)} hält das Handy</p>${state.notice ? `<p class="notice">${escapeHtml(state.notice)}</p>` : ""}${actions}</section>${!state.result && !state.rolling && !state.awaitingPhysicalRoll ? `<button class="button text" data-action="jokers">Joker ansehen</button>` : ""}`;
 }
 
 function renderSummit() {
@@ -425,14 +436,33 @@ function renderSummit() {
   else if (state.pendingSummitRoll !== null) actions = `<section class="event-card result-box"><div class="die">${state.pendingSummitRoll}</div><p class="result-copy">Schwelle: ${state.pendingThreshold}. Eine 1 scheitert immer.</p><div class="game-actions">${canUseJoker("rope") ? `<button class="button secondary" data-action="use-joker" data-value="rope">Seilführer-Joker einsetzen</button>` : ""}<button class="button" data-action="accept-summit-roll">Wurf gelten lassen</button></div></section>`;
   else if (state.result) actions = `<section class="event-card result-box"><div class="die">${state.result.roll ?? "↶"}</div><p class="result-copy">${state.result.copy}</p></section><button class="button" data-action="continue">${state.chapter === 6 ? "Auswertung ansehen" : "Nächste Etappe"}</button>`;
   else actions = `<p class="summit-note">${state.resources.energy >= 7 ? "Energiebonus aktiv: Schwelle −1." : "Mit Energie ab 7 sinkt die Gipfelschwelle um 1."} Bei 1 scheitert jeder Wurf.</p><div class="game-actions"><button class="button" data-action="attack">${state.diceMode === "physical" ? "Angreifen · selbst würfeln" : "Angreifen · würfeln"}</button><button class="button secondary" data-action="retreat">Umkehren</button></div>`;
-  return `<div class="event-count">Gipfel ${state.chapter + 1} von 7</div><section class="summit-card"><span class="eyebrow">Mit ${escapeHtml(leader.name)} am Seil</span><h2>${hill.name}</h2><p>${hill.height} · ${hill.country} · 🎲 ≥ ${summitThreshold(state.chapter, activeDiceMax)}</p><p>${hill.scene}</p></section><p class="leader-strip">${roleFor(state.leadRole).name} · ${escapeHtml(leader.name)} hält das Handy</p>${state.notice ? `<p class="notice">${escapeHtml(state.notice)}</p>` : ""}${actions}${!state.result && !state.rolling && !state.awaitingPhysicalRoll && state.pendingSummitRoll === null ? `<button class="button text" data-action="jokers">Joker ansehen</button>` : ""}`;
+  return `<section class="summit-card"><span class="eyebrow">Mit ${escapeHtml(leader.name)} am Seil</span><h2>${hill.name}</h2><p>${hill.height} · ${hill.country} · 🎲 ≥ ${summitThreshold(state.chapter, activeDiceMax)}</p><p>${hill.scene}</p></section><p class="leader-strip">${roleFor(state.leadRole).name} · ${escapeHtml(leader.name)} hält das Handy</p>${state.notice ? `<p class="notice">${escapeHtml(state.notice)}</p>` : ""}${actions}${!state.result && !state.rolling && !state.awaitingPhysicalRoll && state.pendingSummitRoll === null ? `<button class="button text" data-action="jokers">Joker ansehen</button>` : ""}`;
 }
 
 function renderGame() {
   const hill = CONFIG.chapters[state.chapter];
-  const progress = CONFIG.chapters.map((chapter, index) => `<i title="${chapter.name}" class="${index < state.chaptersCompleted ? "done" : ""}"></i>`).join("");
+  const stageStep = state.phase === "event"
+    ? state.eventIndex + (state.resolved ? 1 : 0)
+    : CONFIG.cardsPerChapter + (state.resolved ? 1 : 0);
+  const progressPercent = Math.min(100, ((state.chapter + stageStep / (CONFIG.cardsPerChapter + 1)) / CONFIG.chapters.length) * 100);
+  const routeStops = CONFIG.chapters.map((chapter, index) => {
+    const status = index < state.chaptersCompleted ? "done" : index === state.chapter ? "current" : "";
+    return `<span class="route-stop ${status}" aria-label="${escapeHtml(chapter.name)}${status === "done" ? ", geschafft" : status === "current" ? ", aktuelle Etappe" : ""}" title="${escapeHtml(chapter.name)}"><i>${index < state.chaptersCompleted ? "✓" : index + 1}</i><small>${escapeHtml(chapter.country.slice(0, 3).toUpperCase())}</small></span>`;
+  }).join("");
+  const eventStops = [...Array(CONFIG.cardsPerChapter)].map((_, index) => `<i class="${state.phase === "event" && index === state.eventIndex && !state.resolved ? "current" : state.eventIndex > index || state.phase === "summit" || state.resolved && index === state.eventIndex ? "done" : ""}">${index + 1}</i>`).join("");
+  const summitStop = `<i class="summit-stop ${state.phase === "summit" ? state.resolved ? "done" : "current" : ""}">▲</i>`;
+  const stageLabel = state.phase === "event"
+    ? `RAD-ETAPPE · EREIGNIS ${state.eventIndex + 1}/${CONFIG.cardsPerChapter}`
+    : `GIPFEL · ${hill.name.toUpperCase()}`;
   const content = state.leaderConfirmed ? (state.phase === "event" ? renderEvent() : renderSummit()) : renderLeaderPrompt();
-  return shell(`<main class="game-screen"><div class="game-top"><div><h1 class="chapter-name">${hill.name}</h1><p class="chapter-meta">Kapitel ${state.chapter + 1} / 7 · ${escapeHtml(state.participants.map(player => player.name).join(", "))}</p></div><div class="progress" aria-label="${state.summits} von 7 Gipfeln">${progress}</div></div>${resourceMarkup()}${content}</main>`, true, true, true, true);
+  return shell(`<main class="game-screen"><div class="game-top"><div><span class="eyebrow">ALPEN-EXPEDITION</span><h1 class="chapter-name">${hill.name}</h1><p class="chapter-meta">${hill.country.toUpperCase()} · TAG ${state.chapter + 1} / 7</p></div><div class="summit-counter"><b>${state.summits}</b><span>GIPFEL</span></div></div>
+    <section class="journey-panel" aria-label="Tourfortschritt">
+      <div class="journey-heading"><span>ROUTENKARTE</span><strong>ETAPPE ${state.chapter + 1} / 7</strong></div>
+      <div class="journey-route"><div class="route-track"><i style="width:${progressPercent}%"></i></div><div class="route-stops">${routeStops}</div></div>
+      <div class="journey-progress" role="progressbar" aria-label="Fortschritt der Alpenroute" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(progressPercent)}"><i style="width:${progressPercent}%"></i></div>
+      <div class="stage-progress"><strong>${stageLabel}</strong><div class="stage-stops">${eventStops}${summitStop}</div></div>
+    </section>
+    ${resourceMarkup()}${content}</main>`, true, true, true, true);
 }
 
 function renderEnd() {
