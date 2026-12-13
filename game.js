@@ -377,7 +377,7 @@ function useJoker(roleId) {
 
 function renderMenu() {
   return shell(`<main class="menu-screen">
-    <div class="hero-art" aria-label="Illustration einer Alpenlandschaft"><svg viewBox="0 0 600 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="600" height="320" fill="#dce8d3"/><circle cx="468" cy="72" r="34" fill="#f0bf55"/><path d="M0 235 135 73l89 106 103-139 169 195 104-82v167H0Z" fill="#8dab92"/><path d="m94 122 41-49 37 44-21-5-16 17-17-20Z M281 91l46-51 49 57-28-10-19 18-21-17Z" fill="#fffef9"/><path d="M0 250 140 151l81 65 93-89 126 116 80-50 80 46v81H0Z" fill="#47755b"/><path d="M0 284q100-40 200 0t200 0 200 0v36H0Z" fill="#a9d36b"/></svg><span class="hero-label">August 2025 · by fair means</span></div>
+    <div class="hero-art" aria-label="Illustration einer Alpenlandschaft"><svg viewBox="0 0 600 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="600" height="320" fill="#dce8d3"/><circle cx="468" cy="72" r="34" fill="#f0bf55"/><path d="M0 235 135 73l89 106 103-139 169 195 104-82v167H0Z" fill="#8dab92"/><path d="m94 122 41-49 37 44-21-5-16 17-17-20Z M281 91l46-51 49 57-28-10-19 18-21-17Z" fill="#fffef9"/><path d="M0 250 140 151l81 65 93-89 126 116 80-50 80 46v81H0Z" fill="#47755b"/><path d="M0 284q100-40 200 0t200 0 200 0v36H0Z" fill="#a9d36b"/></svg><span class="hero-label">by fair means</span></div>
     <div><h1>Immer<br>weiter.</h1><p class="subtitle">Sieben Länder. Sieben Gipfel. Ein Team,<br>ein Radweg nach dem anderen.</p></div>
     <div class="menu-actions"><button class="button" data-action="setup">Neues Spiel</button><button class="button secondary" data-action="tutorial">So wird gespielt</button><button class="button text" data-action="about">Über das Spiel</button></div><p class="menu-foot">Ein kooperatives Alpen-Abenteuer</p>
   </main>`);
@@ -489,7 +489,7 @@ function renderModal() {
   if (modal.type === "tutorial") return renderTutorialModal();
   if (modal.type === "jokers") return renderJokersModal();
   if (modal.type === "leaders") return renderLeaderSummaryModal();
-  if (modal.type === "about") return `<div class="modal-backdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><h2 id="modal-title">Über das Spiel</h2><button class="icon-button" data-action="close-modal" aria-label="Schließen">×</button></div><p class="modal-copy">Ein kleines kooperatives Spiel zur Tour Project Green 7: sieben Gipfel, sieben Alpenländer und der Weg dazwischen. Für alle, die wissen: Es geht immer weiter.<br><br><em>Eine persönliche Widmung folgt hier.</em></p></section></div>`;
+  if (modal.type === "about") return `<div class="modal-backdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><h2 id="modal-title">Über das Spiel</h2><button class="icon-button" data-action="close-modal" aria-label="Schließen">×</button></div><p class="modal-copy">Ein kleines kooperatives Spiel zur Tour Project Green 7: sieben Gipfel, sieben Alpenländer und der Weg dazwischen. Für alle, die wissen: Es geht immer weiter.<br><br><em>Ein Weihnachtsgeschenk für Nino Schneyer</em></p></section></div>`;
   return "";
 }
 
