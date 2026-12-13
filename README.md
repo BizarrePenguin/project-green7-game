@@ -2,11 +2,11 @@
 
 A small cooperative alpine adventure inspired by the Project Green 7 tour. Players travel together by bike and on foot, manage shared supplies, and see how many of the seven highest peaks in the Alpine countries they can reach.
 
-The game is in German and designed for one phone passed around a group of 2 to 5 people. It is a personal, lightweight project rather than a commercial product.
+The game is in German and designed for one phone passed around a group of 2 to 5 people. It is a personal, lightweight project.
 
 ## Play
 
-Open [`index.html`](index.html) in a modern mobile or desktop browser. There is no installation, build step, server, or internet connection required.
+Play on [GitHub Pages](https://bizarrepenguin.github.io/project-green7-game/). The game is designed for a modern mobile or desktop browser.
 
 At the start, each person enters a name and chooses a unique role. Scenarios have a matching lead role; when that role is not in the group, the group picks who takes the phone. The group discusses choices together while the named lead handles the current screen.
 
@@ -24,13 +24,13 @@ Each role has one Joker per game:
 
 The in-game `×` button opens a confirmation before leaving the current tour. The end screen shows the team's result and a record of who led each scenario.
 
-## Project status
+## Technical aspects
 
-The standalone prototype includes all seven summit chapters and 24 event cards. The final content milestone calls for at least 30 event cards, so the current deck is still provisional. A simultaneous multi-touch team challenge is intentionally deferred while its interaction is reconsidered.
-
-The game uses in-memory state only. It has no accounts, backend, analytics, external assets, or network dependencies. Leaving a tour discards its current progress.
+The game uses in-memory state only. It has no accounts, backend, analytics, or external assets. Leaving a tour discards its current progress.
 
 ## Files
 
-- [`index.html`](index.html): the complete game, including markup, styles, game content, and vanilla JavaScript.
-- `README.md`: project overview and quick start.
+- [`index.html`](index.html): the game page and entry point.
+- [`styles.css`](styles.css): layout, styling, and responsive rules.
+- [`game.js`](game.js): game content, rules, and interaction.
+- `README.md`: project overview and play instructions.
