@@ -6,7 +6,9 @@ The game is in German and designed for one phone passed around a group of 2 to 5
 
 ## Play
 
-Play on [GitHub Pages](https://bizarrepenguin.github.io/project-green7-game/). The game is designed for a modern mobile or desktop browser.
+Play on [GitHub Pages](https://bizarrepenguin.github.io/project-green7-game/). The game is designed for a modern mobile or desktop browser. Scan the QR Code below to play directly from your phone.
+
+![QR-Code für Immer weiter – Project Green 7](images/qr-code.svg)
 
 At the start, each person enters a name and chooses a unique role. Scenarios have a matching lead role; when that role is not in the group, the group picks who takes the phone. The group discusses choices together while the named lead handles the current screen.
 
