@@ -36,7 +36,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px d
 .topline { display: flex; align-items: center; justify-content: space-between; min-height: 42px; margin-bottom: 8px; }
 .top-actions { display: flex; gap: 6px; position: relative; z-index: 5; }
 .brand { display: flex; align-items: center; gap: 8px; color: var(--deep-pine); font-size: 11px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
-.brand-mark { width: 29px; height: 29px; display: grid; place-items: center; border: 3px solid var(--ink); background: var(--sun); box-shadow: 2px 2px 0 var(--ink); font-size: 11px; }
+.brand-mark { width: 29px; height: 29px; display: block; border: 3px solid var(--ink); background: var(--sun); box-shadow: 2px 2px 0 var(--ink); object-fit: cover; }
 .icon-button { border: 3px solid var(--ink); background: var(--panel); box-shadow: 2px 2px 0 var(--ink); width: 36px; height: 36px; font-weight: 900; }
 .icon-button:active, .button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 main { flex: 1; min-height: 0; display: flex; flex-direction: column; }

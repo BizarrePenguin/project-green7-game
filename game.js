@@ -634,7 +634,7 @@ document.addEventListener("keydown", event => {
 });
 
 function shell(content, help = false, jokerButton = false, exitButton = false, settingsButton = false) {
-  return `<div class="shell"><div class="topline"><div class="brand"><span class="brand-mark">↟</span> Project Green 7</div><div class="top-actions">${exitButton ? `<button class="icon-button" data-action="exit" aria-label="Tour beenden" title="Tour beenden">×</button>` : ""}${settingsButton ? `<button class="icon-button" data-action="settings" aria-label="Würfeleinstellungen ändern" title="Würfeleinstellungen">⚙</button>` : ""}${jokerButton ? `<button class="icon-button" data-action="jokers" aria-label="Joker ansehen" title="Joker ansehen">✳</button>` : ""}${help ? `<button class="icon-button" data-action="tutorial" aria-label="Hilfe öffnen">?</button>` : ""}</div></div>${content}</div>`;
+  return `<div class="shell"><div class="topline"><div class="brand"><img class="brand-mark" src="images/icon.svg" alt=""> Project Green 7</div><div class="top-actions">${exitButton ? `<button class="icon-button" data-action="exit" aria-label="Tour beenden" title="Tour beenden">×</button>` : ""}${settingsButton ? `<button class="icon-button" data-action="settings" aria-label="Würfeleinstellungen ändern" title="Würfeleinstellungen">⚙</button>` : ""}${jokerButton ? `<button class="icon-button" data-action="jokers" aria-label="Joker ansehen" title="Joker ansehen">✳</button>` : ""}${help ? `<button class="icon-button" data-action="tutorial" aria-label="Hilfe öffnen">?</button>` : ""}</div></div>${content}</div>`;
 }
 
 function resourceMarkup() {
