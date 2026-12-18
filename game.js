@@ -379,16 +379,7 @@ function useJoker(roleId) {
 
 function renderMenu() {
   return shell(`<main class="menu-screen">
-    <div class="hero-art" aria-label="Pixelillustration einer Alpenroute"><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" aria-hidden="true">
-      <rect width="160" height="90" fill="#8fd0d0"/><rect x="122" y="20" width="12" height="12" fill="#ffd166"/><rect x="118" y="24" width="20" height="4" fill="#ffd166"/><rect x="126" y="16" width="4" height="20" fill="#ffd166"/>
-      <path d="M0 59h18V47h10V35h10V25h12V37h8v8h10v14h15V47h8V30h9V18h13V30h8v10h9v12h12v7h10v31H0Z" fill="#698f87"/>
-      <path d="M34 36h8V28h10v8h-6v8h-8v-4h-4Zm51 9h8V34h8V22h10v12h-6v8h-8v8h-8v5h-4Z" fill="#f2e8c9"/>
-      <path d="M0 67h20V58h16v7h13V51h10v8h16v8h16V58h13v9h15v-7h14v7h17v23H0Z" fill="#355b4b"/>
-      <path d="M0 79h18v-5h12v5h12v-4h14v4h12v-5h14v5h16v-4h12v4h13v-5h13v5h16v11H0Z" fill="#c38b52"/>
-      <path d="M0 86h160v4H0Z" fill="#e2b96f"/>
-      <rect x="28" y="66" width="4" height="8" fill="#f4e3b1"/><rect x="25" y="64" width="10" height="3" fill="#f4e3b1"/><rect x="29" y="61" width="3" height="5" fill="#d66b50"/>
-      <rect x="126" y="48" width="3" height="10" fill="#f4e3b1"/><rect x="124" y="45" width="7" height="4" fill="#d66b50"/>
-    </svg><span class="hero-label">${CONFIG.banner}</span></div>
+    <div class="hero-art" aria-label="Pixelillustration einer Alpenroute"><img class="h-layer h-sun" src="assets/hero/sun.svg" alt=""><img class="h-layer h-rays" src="assets/hero/rays.svg" alt=""><img class="h-layer h-clouds" src="assets/hero/clouds.svg" alt=""><div class="h-layer h-ridge"><img class="h-fill" src="assets/hero/ridge.svg" alt=""><img class="h-flag h-flag-a" style="left:calc(var(--u) * 82)" src="assets/hero/flag-a.svg" alt=""><img class="h-flag h-flag-b" style="left:calc(var(--u) * 82)" src="assets/hero/flag-b.svg" alt=""><img class="h-flag h-flag-a" style="left:calc(var(--u) * 242)" src="assets/hero/flag-a.svg" alt=""><img class="h-flag h-flag-b" style="left:calc(var(--u) * 242)" src="assets/hero/flag-b.svg" alt=""><img class="h-flag h-flag-a" style="left:calc(var(--u) * 402)" src="assets/hero/flag-a.svg" alt=""><img class="h-flag h-flag-b" style="left:calc(var(--u) * 402)" src="assets/hero/flag-b.svg" alt=""></div><img class="h-layer h-hills" src="assets/hero/hills.svg" alt=""><img class="h-layer h-ground" src="assets/hero/ground.svg" alt=""><img class="h-layer h-road" src="assets/hero/road.svg" alt=""><span class="hero-label">${CONFIG.banner}</span></div>
     <div class="title-card"><span class="eyebrow">A CO-OP ADVENTURE</span><h1>Immer weiter</h1><p class="subtitle">${CONFIG.subtitle}</p></div>
     <div class="menu-actions"><button class="button" data-action="setup">Neues Spiel</button><button class="button secondary" data-action="tutorial">So wird gespielt</button><button class="button text" data-action="about">Über das Spiel</button></div><p class="menu-foot">Ein kooperatives Alpen-Abenteuer</p>
   </main>`);
