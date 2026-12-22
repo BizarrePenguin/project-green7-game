@@ -474,7 +474,7 @@ function renderGame() {
 
 function renderEnd() {
   const leadersButton = state.leadHistory.length ? `<button class="button secondary" data-action="leader-summary">Führungen ansehen</button>` : "";
-  return shell(`<main class="end-screen"><span class="eyebrow">${state.lost ? "Tour beendet" : "Tour geschafft"}</span><h1>${state.lost ? "Tourpause." : TITLES[state.summits]}</h1><p class="subtitle">${escapeHtml(state.endReason)}</p>
+  return shell(`<main class="end-screen"><span class="eyebrow">${state.lost ? "Tour beendet" : "Tour geschafft"}</span><h1>${state.lost ? "Tour abgebrochen!" : TITLES[state.summits]}</h1><p class="subtitle">${escapeHtml(state.endReason)}</p>
     <div class="end-stat"><span>Erreichte Gipfel</span><strong>${state.summits} / 7</strong></div><div class="end-stat"><span>Etappen geschafft</span><strong>${state.chaptersCompleted} / 7</strong></div><div class="end-stat"><span>Team</span><strong>${state.participants.map(player => escapeHtml(player.name)).join(", ")}</strong></div><div class="end-stat"><span>Energie · Proviant · Moral</span><strong>${state.resources.energy} · ${state.resources.food} · ${state.resources.morale}</strong></div>
     <div class="menu-actions">${leadersButton}<button class="button" data-action="setup">Nochmal los</button><button class="button secondary" data-action="menu">Zum Menü</button></div></main>`);
 }
