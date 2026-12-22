@@ -18,7 +18,7 @@ async function alleGipfelErreichen(spiel) {
     }
 
     await spiel.führungÜbernehmen();
-    await spiel.gipfelAngreifen(6);
+    await spiel.gipfelBesteigen(6);
     await spiel.gipfelWeiter();
   }
 }
@@ -53,7 +53,7 @@ test("avoid some summits", async ({ page }) => {
     if ([1, 4].includes(kapitel)) {
       await page.getByRole("button", { name: "Umkehren" }).click();
     } else {
-      await spiel.gipfelAngreifen(6);
+      await spiel.gipfelBesteigen(6);
     }
     await spiel.gipfelWeiter();
   }
@@ -74,7 +74,7 @@ test("summit results show success, failure and retreat distinctly", async ({ pag
     await spiel.weiter();
   }
   await spiel.führungÜbernehmen();
-  await spiel.gipfelAngreifen(6);
+  await spiel.gipfelBesteigen(6);
   await expect(page.locator(".summit-result.success")).toContainText("Gipfel geschafft!");
 
   await spiel.gipfelWeiter();
@@ -84,7 +84,7 @@ test("summit results show success, failure and retreat distinctly", async ({ pag
     await spiel.weiter();
   }
   await spiel.führungÜbernehmen();
-  await spiel.gipfelAngreifen(1);
+  await spiel.gipfelBesteigen(1);
   await expect(page.locator(".summit-result.failed")).toContainText("Gipfel nicht geschafft");
 
   await spiel.gipfelWeiter();

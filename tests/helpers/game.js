@@ -54,8 +54,8 @@ class Spiel {
     await this.page.getByRole("button", { name: "Weiter" }).click();
   }
 
-  async gipfelAngreifen(wurf) {
-    await this.page.getByRole("button", { name: /Angreifen/ }).click();
+  async gipfelBesteigen(wurf) {
+    await this.page.getByRole("button", { name: /Besteigen/ }).click();
     await this.page.locator("#physical-roll").fill(String(wurf));
     await this.page.getByRole("button", { name: "Ergebnis bestätigen" }).click();
     await this.page.getByRole("button", { name: "Weiter", exact: true }).click();

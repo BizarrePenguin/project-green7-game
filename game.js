@@ -454,7 +454,7 @@ function renderSummit() {
     const summitResult = summitResults[state.result.outcome];
     actions = `<section class="event-card result-box summit-result ${state.result.outcome}" aria-label="${summitResult.label}"><span class="summit-result-label">${summitResult.label}</span><div class="die">${state.result.roll ?? summitResult.symbol}</div><p class="result-copy">${state.result.copy}</p></section><button class="button" data-action="continue">${state.chapter === 6 ? "Auswertung ansehen" : "Nächste Etappe"}</button>`;
   }
-  else actions = `<p class="summit-note">${state.resources.energy >= 7 ? "Energiebonus aktiv: Schwelle −1." : "Mit Energie ab 7 sinkt die Gipfelschwelle um 1."} Bei 1 scheitert jeder Wurf.</p><div class="game-actions"><button class="button" data-action="attack">${state.diceMode === "physical" ? "Angreifen · selbst würfeln" : "Angreifen · würfeln"}</button><button class="button secondary" data-action="retreat">Umkehren</button></div>`;
+  else actions = `<p class="summit-note">${state.resources.energy >= 7 ? "Energiebonus aktiv: Schwelle −1." : "Mit Energie ab 7 sinkt die Gipfelschwelle um 1."} Bei 1 scheitert jeder Wurf.</p><div class="game-actions"><button class="button" data-action="climb">${state.diceMode === "physical" ? "Besteigen · selbst würfeln" : "Besteigen · würfeln"}</button><button class="button secondary" data-action="retreat">Umkehren</button></div>`;
   return `<section class="summit-card">${renderGameScene("climb")}<span class="eyebrow">Mit ${escapeHtml(leader.name)} am Seil</span><h2>${hill.name}</h2><p>${hill.height} · ${hill.country} · 🎲 ≥ ${summitThreshold(state.chapter, activeDiceMax)}</p><p>${hill.scene}</p></section><p class="leader-strip">${roleFor(state.leadRole).name} · ${escapeHtml(leader.name)} hält das Handy</p>${state.notice ? `<p class="notice">${escapeHtml(state.notice)}</p>` : ""}${actions}${!state.result && !state.rolling && !state.awaitingPhysicalRoll && state.pendingSummitRoll === null ? `<button class="button text" data-action="jokers">Joker ansehen</button>` : ""}`;
 }
 
@@ -634,7 +634,7 @@ app.addEventListener("click", event => {
   else if (action === "safe") { applyCard(true); return; }
   else if (action === "risk") { applyCard(false); return; }
   else if (action === "submit-physical-roll") { submitPhysicalRoll(); return; }
-  else if (action === "attack") { startSummitRoll(); return; }
+  else if (action === "climb") { startSummitRoll(); return; }
   else if (action === "retreat") { retreatFromSummit(); return; }
   else if (action === "accept-summit-roll") { finalizeSummitRoll(); return; }
   else if (action === "use-joker") { useJoker(button.dataset.value); return; }
