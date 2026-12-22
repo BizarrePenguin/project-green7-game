@@ -30,9 +30,47 @@ The in-game `×` button opens a confirmation before leaving the current tour. Th
 
 The game uses in-memory state only. It has no accounts, backend, analytics, or external assets. Leaving a tour discards its current progress.
 
+## Automatisierte Tests
+
+Die Browser-Test-Suite nutzt Playwright und deutsche, lesbare Test-Schritte. Die
+Einzelaktionen und Features liegen in
+[`tests/actions.spec.js`](tests/actions.spec.js), vollständige Tourabläufe in
+[`tests/scenarios.spec.js`](tests/scenarios.spec.js). Wiederverwendbare
+Spielaktionen stehen in [`tests/helpers/game.js`](tests/helpers/game.js).
+
+```bash
+npm install
+npx playwright install chromium
+npm test
+```
+
+Für die Ausführung mit sichtbarem Browser:
+
+```bash
+npm run test:headed
+```
+
+Für Playwright UI mit Watch-Modus:
+
+```bash
+npm run test:ui
+```
+
+Die Klickgeschwindigkeit lässt sich über `PW_SLOW_MO` begrenzen:
+
+```bash
+PW_SLOW_MO=750 npm run test:headed
+```
+
+`npm run test:slow` verwendet bereits 500 ms Verzögerung. `npm run test:debug`
+öffnet den Playwright Inspector.
+
 ## Files
 
 - [`index.html`](index.html): the game page and entry point.
 - [`styles.css`](styles.css): layout, styling, and responsive rules.
 - [`game.js`](game.js): game content, rules, and interaction.
+- [`tests/actions.spec.js`](tests/actions.spec.js): browser tests for individual actions and features.
+- [`tests/scenarios.spec.js`](tests/scenarios.spec.js): complete tours, including all peaks, retreats, and early endings.
+- [`tests/helpers/game.js`](tests/helpers/game.js): reusable game actions.
 - `README.md`: project overview and play instructions.
