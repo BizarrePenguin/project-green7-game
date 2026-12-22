@@ -5,7 +5,7 @@ const CONFIG = {
   maxValue: 9,
   cardsPerChapter: 3,
   chapters: [
-    { name: "Gran Paradiso", height: "4061 m", country: "Italien", code: "IT", successProbability: 2 / 3, scene: "Der erste lange Anstieg liegt vor euch.", fact: "Der erste Gipfel ist geschafft. Der Rest der Alpen wartet schon." },
+    { name: "Gran Paradiso", height: "4061 m", country: "Italien", code: "IT", successProbability: 2 / 3, scene: "Der erste lange Anstieg liegt vor euch.", fact: "Ein guter Anfang. Italien liegt hinter euch. Der Rest der Alpen wartet schon." },
     { name: "Mont Blanc", height: "4805 m", country: "Frankreich", code: "FR", successProbability: 1 / 3, scene: "Die Luft wird dünner. Vor euch liegt der höchste Gipfel der Alpen.", fact: "Höchster Berg der Alpen. Die Aussicht ist verdient, die Abfahrt auch." },
     { name: "Dufourspitze", height: "4634 m", country: "Schweiz", code: "CH", successProbability: 1 / 3, scene: "Der Fels wird steiler und der Blick reicht weit über die Grenze.", fact: "Die Dufourspitze ist der höchste Gipfel der Schweiz." },
     { name: "Vorder Grauspitz", height: "2599 m", country: "Liechtenstein", code: "LI", successProbability: 2 / 3, scene: "Ein kleines Land, ein ernstzunehmender Gipfel.", fact: "Der Vorder Grauspitz ist Liechtensteins höchster Berg." },
