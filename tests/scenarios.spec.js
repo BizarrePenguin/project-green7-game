@@ -109,6 +109,8 @@ test("summit events use low and high costs from a single die", async ({ page }) 
   await expect(page.locator(".summit-card")).toContainText("mittel · 3 Ereignisse");
 
   await page.getByRole("button", { name: /Besteigen/ }).click();
+  await expect(page.locator(".event-card")).toContainText("Ein Würfelwurf entscheidet");
+  await page.getByRole("button", { name: "Würfeln" }).click();
   await page.locator("#physical-roll").fill("3");
   await page.getByRole("button", { name: "Ergebnis bestätigen" }).click();
   await expect(page.locator(".result-copy")).toContainText("Niedrige Kosten: Energie −2, Proviant −1.");
@@ -121,6 +123,7 @@ test("summit events use low and high costs from a single die", async ({ page }) 
   });
 
   await page.locator('[data-action="climb"]').click();
+  await page.getByRole("button", { name: "Würfeln" }).click();
   await page.locator("#physical-roll").fill("4");
   await page.getByRole("button", { name: "Ergebnis bestätigen" }).click();
   await expect(page.locator(".result-copy")).toContainText("Hohe Kosten: Energie −3, Proviant −2.");
@@ -138,6 +141,7 @@ test("retreat after starting a summit costs three morale", async ({ page }) => {
   }
   await spiel.führungÜbernehmen();
   await page.getByRole("button", { name: /Besteigen/ }).click();
+  await page.getByRole("button", { name: "Würfeln" }).click();
   await page.locator("#physical-roll").fill("6");
   await page.getByRole("button", { name: "Ergebnis bestätigen" }).click();
   await page.getByRole("button", { name: "Umkehren" }).click();

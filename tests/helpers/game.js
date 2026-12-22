@@ -56,12 +56,14 @@ class Spiel {
 
   async gipfelBesteigen(wurf) {
     await this.page.getByRole("button", { name: /Besteigen/ }).click();
+    await this.page.getByRole("button", { name: "Würfeln" }).click();
     await this.page.locator("#physical-roll").fill(String(wurf));
     await this.page.getByRole("button", { name: "Ergebnis bestätigen" }).click();
     while (await this.page.locator('[data-action="continue-summit-event"]').count()) {
       await this.page.getByRole("button", { name: "Weiter", exact: true }).click();
       if (await this.page.locator('[data-action="climb"]').count()) {
         await this.page.locator('[data-action="climb"]').click();
+        await this.page.getByRole("button", { name: "Würfeln" }).click();
         await this.page.locator("#physical-roll").fill(String(wurf));
         await this.page.getByRole("button", { name: "Ergebnis bestätigen" }).click();
       }

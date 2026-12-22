@@ -297,9 +297,15 @@ function resolveSummitRoll(roll, diceMax) {
   render();
 }
 
+function showSummitEvent() {
+  if (state.rolling || state.resolved || !state.leaderConfirmed || state.currentSummitEvent) return;
+  state.currentSummitEvent = state.summitEvents[state.summitEventIndex];
+  state.summitStarted = true;
+  render();
+}
+
 function startSummitEventRoll() {
   if (state.rolling || state.resolved || !state.leaderConfirmed) return;
-  state.currentSummitEvent = null;
   state.summitRoll = null;
   state.summitRollDiceMax = null;
   state.summitCost = null;
@@ -509,8 +515,13 @@ function renderSummit() {
   const activeDiceMax = state.activeRollDiceMax ?? state.diceMax;
   const eventCount = summitEventCount(state.chapter);
   let actions;
-  if (state.awaitingPhysicalRoll) actions = `<section class="event-card result-box roll-entry"><p class="result-copy">Würfelt mit eurem Würfel und tragt das Ergebnis ein (1–${activeDiceMax}).</p><label for="physical-roll">Gewürfelte Augenzahl</label><input id="physical-roll" type="number" min="1" max="${activeDiceMax}" step="1" inputmode="numeric"><button class="button" data-action="submit-physical-roll">Ergebnis bestätigen</button>${state.rollInputError ? `<p class="setup-error" role="alert">${escapeHtml(state.rollInputError)}</p>` : ""}</section>`;
-  else if (state.rolling) actions = `<section class="event-card result-box"><div id="die" class="die rolling">⚄</div><p class="result-copy">Der Würfel rollt …</p></section>`;
+  if (state.currentSummitEvent && state.summitRoll === null) {
+    let rollActions;
+    if (state.awaitingPhysicalRoll) rollActions = `<div class="result-box roll-entry"><p class="result-copy">Würfelt mit eurem Würfel und tragt das Ergebnis ein (1–${activeDiceMax}).</p><label for="physical-roll">Gewürfelte Augenzahl</label><input id="physical-roll" type="number" min="1" max="${activeDiceMax}" step="1" inputmode="numeric"><button class="button" data-action="submit-physical-roll">Ergebnis bestätigen</button>${state.rollInputError ? `<p class="setup-error" role="alert">${escapeHtml(state.rollInputError)}</p>` : ""}</div>`;
+    else if (state.rolling) rollActions = `<div class="result-box"><div id="die" class="die rolling">⚄</div><p class="result-copy">Der Würfel rollt …</p></div>`;
+    else rollActions = `<div class="game-actions"><button class="button" data-action="roll-summit-event">Würfeln</button><button class="button secondary" data-action="retreat">Umkehren</button></div>`;
+    actions = `<section class="event-card result-box"><h2>${escapeHtml(state.currentSummitEvent.title)}</h2><p>${escapeHtml(state.currentSummitEvent.text)}</p><p class="result-copy">Ein Würfelwurf entscheidet über niedrige oder hohe Energie- und Proviantkosten.</p>${rollActions}</section>`;
+  }
   else if (state.currentSummitEvent) {
     const cost = state.summitCost;
     const lowRollMax = summitLowRollMax(state.summitRollDiceMax);
@@ -526,7 +537,7 @@ function renderSummit() {
     const summitResult = summitResults[state.result.outcome];
     actions = `<section class="event-card result-box summit-result ${state.result.outcome}" aria-label="${summitResult.label}"><span class="summit-result-label">${summitResult.label}</span><div class="die">${state.result.roll ?? summitResult.symbol}</div><p class="result-copy">${state.result.copy}</p></section><button class="button" data-action="continue">${state.chapter === 6 ? "Auswertung ansehen" : "Nächste Etappe"}</button>`;
   }
-  else if (state.summitStarted) actions = `<p class="summit-note">Ereignis ${state.summitEventIndex + 1} von ${eventCount}. Vor dem nächsten Ereignis wird gewürfelt.</p><div class="game-actions"><button class="button" data-action="climb">${state.diceMode === "physical" ? "Nächstes Ereignis · selbst würfeln" : "Nächstes Ereignis · würfeln"}</button><button class="button secondary" data-action="retreat">Umkehren</button></div>`;
+  else if (state.summitStarted) actions = `<p class="summit-note">Ereignis ${state.summitEventIndex + 1} von ${eventCount}. Das nächste Ereignis wird angezeigt.</p><div class="game-actions"><button class="button" data-action="climb">Nächstes Ereignis zeigen</button><button class="button secondary" data-action="retreat">Umkehren</button></div>`;
   else actions = `<p class="summit-note">Direkte Umkehr vor dem ersten Ereignis kostet Moral −1.</p><div class="game-actions"><button class="button" data-action="climb">Besteigen</button><button class="button secondary" data-action="retreat">Umkehren</button></div>`;
   return `<section class="summit-card">${renderGameScene("climb")}<span class="eyebrow">Mit ${escapeHtml(leader.name)} am Seil</span><h2>${hill.name}</h2><p>${hill.height} · ${hill.country} · ${hill.difficulty} · ${eventCount} Ereignisse</p><p>${hill.scene}</p></section><p class="leader-strip">${roleFor(state.leadRole).name} · ${escapeHtml(leader.name)} hält das Handy</p>${state.notice ? `<p class="notice">${escapeHtml(state.notice)}</p>` : ""}${actions}${!state.result && !state.rolling && !state.awaitingPhysicalRoll && !state.currentSummitEvent ? `<button class="button text" data-action="jokers">Joker ansehen</button>` : ""}`;
 }
@@ -707,7 +718,8 @@ app.addEventListener("click", event => {
   else if (action === "safe") { applyCard(true); return; }
   else if (action === "risk") { applyCard(false); return; }
   else if (action === "submit-physical-roll") { submitPhysicalRoll(); return; }
-  else if (action === "climb") { startSummitEventRoll(); return; }
+  else if (action === "climb") { showSummitEvent(); return; }
+  else if (action === "roll-summit-event") { startSummitEventRoll(); return; }
   else if (action === "retreat") { retreatFromSummit(); return; }
   else if (action === "continue-summit-event") { continueSummitEvent(); return; }
   else if (action === "use-joker") { useJoker(button.dataset.value); return; }
