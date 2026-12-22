@@ -5,13 +5,13 @@ const CONFIG = {
   maxValue: 9,
   cardsPerChapter: 3,
   chapters: [
-    { name: "Gran Paradiso", height: "4061 m", country: "Italien", successProbability: 2 / 3, scene: "Der erste lange Anstieg liegt vor euch.", fact: "Der erste Gipfel ist geschafft. Der Rest der Alpen wartet schon." },
-    { name: "Mont Blanc", height: "4805 m", country: "Frankreich", successProbability: 1 / 3, scene: "Die Luft wird dünner. Vor euch liegt der höchste Gipfel der Alpen.", fact: "Höchster Berg der Alpen. Die Aussicht ist verdient, die Abfahrt auch." },
-    { name: "Dufourspitze", height: "4634 m", country: "Schweiz", successProbability: 1 / 3, scene: "Der Fels wird steiler und der Blick reicht weit über die Grenze.", fact: "Die Dufourspitze ist der höchste Gipfel der Schweiz." },
-    { name: "Vorder Grauspitz", height: "2599 m", country: "Liechtenstein", successProbability: 2 / 3, scene: "Ein kleines Land, ein ernstzunehmender Gipfel.", fact: "Der Vorder Grauspitz ist Liechtensteins höchster Berg." },
-    { name: "Zugspitze", height: "2962 m", country: "Deutschland", successProbability: 2 / 3, scene: "Auf dem Gipfel ist heute gut was los. Gemeinsam findet ihr euren Weg nach oben.", fact: "Die Zugspitze ist Deutschlands höchster Berg." },
-    { name: "Großglockner", height: "3798 m", country: "Österreich", successProbability: 1 / 3, scene: "Der Großglockner macht seinem Namen alle Ehre.", fact: "Der Großglockner ist Österreichs höchster Berg." },
-    { name: "Triglav", height: "2864 m", country: "Slowenien", successProbability: 2 / 3, scene: "Der letzte Gipfel. Noch einmal zusammen anpacken.", fact: "Der Triglav ist Sloweniens höchster Berg und ein nationales Symbol." }
+    { name: "Gran Paradiso", height: "4061 m", country: "Italien", code: "IT", successProbability: 2 / 3, scene: "Der erste lange Anstieg liegt vor euch.", fact: "Der erste Gipfel ist geschafft. Der Rest der Alpen wartet schon." },
+    { name: "Mont Blanc", height: "4805 m", country: "Frankreich", code: "FR", successProbability: 1 / 3, scene: "Die Luft wird dünner. Vor euch liegt der höchste Gipfel der Alpen.", fact: "Höchster Berg der Alpen. Die Aussicht ist verdient, die Abfahrt auch." },
+    { name: "Dufourspitze", height: "4634 m", country: "Schweiz", code: "CH", successProbability: 1 / 3, scene: "Der Fels wird steiler und der Blick reicht weit über die Grenze.", fact: "Die Dufourspitze ist der höchste Gipfel der Schweiz." },
+    { name: "Vorder Grauspitz", height: "2599 m", country: "Liechtenstein", code: "LI", successProbability: 2 / 3, scene: "Ein kleines Land, ein ernstzunehmender Gipfel.", fact: "Der Vorder Grauspitz ist Liechtensteins höchster Berg." },
+    { name: "Zugspitze", height: "2962 m", country: "Deutschland", code: "DE", successProbability: 2 / 3, scene: "Auf dem Gipfel ist heute gut was los. Gemeinsam findet ihr euren Weg nach oben.", fact: "Die Zugspitze ist Deutschlands höchster Berg." },
+    { name: "Großglockner", height: "3798 m", country: "Österreich", code: "AT", successProbability: 1 / 3, scene: "Der Großglockner macht seinem Namen alle Ehre.", fact: "Der Großglockner ist Österreichs höchster Berg." },
+    { name: "Triglav", height: "2864 m", country: "Slowenien", code: "SI", successProbability: 2 / 3, scene: "Der letzte Gipfel. Noch einmal zusammen anpacken.", fact: "Der Triglav ist Sloweniens höchster Berg und ein nationales Symbol." }
   ]
 };
 const DICE_MIN = 4;
@@ -379,7 +379,7 @@ function useJoker(roleId) {
 
 function renderMenu() {
   return shell(`<main class="menu-screen">
-    <div class="hero-art" aria-label="Pixelillustration einer Alpenroute"><img class="h-layer h-sun" src="assets/hero/sun.svg" alt=""><img class="h-layer h-rays" src="assets/hero/rays.svg" alt=""><img class="h-layer h-clouds" src="assets/hero/clouds.svg" alt=""><div class="h-layer h-ridge"><img class="h-fill" src="assets/hero/ridge.svg" alt=""><img class="h-flag h-flag-a" style="left:calc(var(--u) * 82)" src="assets/hero/flag-a.svg" alt=""><img class="h-flag h-flag-b" style="left:calc(var(--u) * 82)" src="assets/hero/flag-b.svg" alt=""><img class="h-flag h-flag-a" style="left:calc(var(--u) * 242)" src="assets/hero/flag-a.svg" alt=""><img class="h-flag h-flag-b" style="left:calc(var(--u) * 242)" src="assets/hero/flag-b.svg" alt=""><img class="h-flag h-flag-a" style="left:calc(var(--u) * 402)" src="assets/hero/flag-a.svg" alt=""><img class="h-flag h-flag-b" style="left:calc(var(--u) * 402)" src="assets/hero/flag-b.svg" alt=""></div><img class="h-layer h-hills" src="assets/hero/hills.svg" alt=""><img class="h-layer h-ground" src="assets/hero/ground.svg" alt=""><img class="h-layer h-road" src="assets/hero/road.svg" alt=""><span class="hero-label">${CONFIG.banner}</span></div>
+    ${renderHeroScene(CONFIG.banner)}
     <div class="title-card"><span class="eyebrow">A CO-OP ADVENTURE</span><h1>Immer weiter</h1><p class="subtitle">${CONFIG.subtitle}</p></div>
     <div class="menu-actions"><button class="button" data-action="setup">Neues Spiel</button><button class="button secondary" data-action="tutorial">So wird gespielt</button><button class="button text" data-action="about">Über das Spiel</button></div><p class="menu-foot">Ein kooperatives Alpen-Abenteuer</p>
   </main>`);
@@ -403,7 +403,20 @@ function renderLeaderPrompt() {
   const leadPrompt = owner
     ? `<span class="leader-role">${role.name}</span><p class="leader-cue">${role.cue}</p><p class="leader-cue"><strong>${escapeHtml(owner.name)}</strong>, das sieht nach deinem Moment aus.</p><button class="button" data-action="confirm-leader">Ich übernehme</button>`
     : `<p class="leader-cue">${role.name} ist heute nicht dabei. Wer nimmt diesen Abschnitt in die Hand?</p><div class="leader-options">${state.participants.map((player, index) => `<button class="button secondary" data-action="choose-leader" data-value="${index}">${escapeHtml(player.name)}</button>`).join("")}</div>`;
-  return `<section class="leader-card"><div class="scene-strip" aria-hidden="true"></div><span class="eyebrow">${isEvent ? "Auf der Etappe" : "Am Gipfel"}</span><h2>${escapeHtml(title)}</h2><p class="leader-cue">${escapeHtml(scene)}</p>${leadPrompt}</section>`;
+  return `<section class="leader-card">${renderGameScene(isEvent ? "ride" : "climb")}<span class="eyebrow">${isEvent ? "Auf der Etappe" : "Am Gipfel"}</span><h2>${escapeHtml(title)}</h2><p class="leader-cue">${escapeHtml(scene)}</p>${leadPrompt}</section>`;
+}
+
+function renderGameScene(mode) {
+  const hill = CONFIG.chapters[state.chapter];
+  const eventStep = mode === "ride" ? state.eventIndex + 1 : CONFIG.cardsPerChapter;
+  const label = mode === "ride"
+    ? `RAD-ETAPPE · ${hill.country.toUpperCase()} · ETAPPE ${eventStep}/${CONFIG.cardsPerChapter}`
+    : `BERGBESTEIGUNG · ${hill.country.toUpperCase()} · ETAPPE ${eventStep}/${CONFIG.cardsPerChapter}`;
+  return renderHeroScene(label);
+}
+
+function renderHeroScene(label) {
+  return `<div class="hero-art" aria-label="${escapeHtml(label)}"><img class="h-layer h-sun" src="assets/hero/sun.svg" alt=""><img class="h-layer h-rays" src="assets/hero/rays.svg" alt=""><img class="h-layer h-clouds" src="assets/hero/clouds.svg" alt=""><div class="h-layer h-ridge"><img class="h-fill" src="assets/hero/ridge.svg" alt=""><img class="h-flag h-flag-a" style="left:calc(var(--u) * 82)" src="assets/hero/flag-a.svg" alt=""><img class="h-flag h-flag-b" style="left:calc(var(--u) * 82)" src="assets/hero/flag-b.svg" alt=""><img class="h-flag h-flag-a" style="left:calc(var(--u) * 242)" src="assets/hero/flag-a.svg" alt=""><img class="h-flag h-flag-b" style="left:calc(var(--u) * 242)" src="assets/hero/flag-b.svg" alt=""><img class="h-flag h-flag-a" style="left:calc(var(--u) * 402)" src="assets/hero/flag-a.svg" alt=""><img class="h-flag h-flag-b" style="left:calc(var(--u) * 402)" src="assets/hero/flag-b.svg" alt=""></div><img class="h-layer h-hills" src="assets/hero/hills.svg" alt=""><img class="h-layer h-ground" src="assets/hero/ground.svg" alt=""><img class="h-layer h-road" src="assets/hero/road.svg" alt=""><span class="hero-label">${escapeHtml(label)}</span></div>`;
 }
 
 function renderEvent() {
@@ -414,7 +427,7 @@ function renderEvent() {
   else if (state.rolling) actions = `<div class="result-box"><div id="die" class="die rolling">⚄</div><p class="result-copy">Der Würfel rollt …</p></div>`;
   else if (state.result) actions = `<div class="result-box"><div class="die">${state.result.roll ?? "✓"}</div><p class="result-copy">${state.result.copy}</p></div><button class="button" data-action="continue">Weiter</button>`;
   else actions = `<div class="event-choices"><button class="choice" data-action="safe"><strong><span>Sicher: ${card.safe.label}</span><span>›</span></strong><span>${card.safe.text}</span></button><button class="choice risky" data-action="risk"><strong><span>Riskant: 🎲</span><span>${riskOutcomeLabel()}</span></strong><span>Vielleicht ein Schub, vielleicht ein Dämpfer.</span></button></div>`;
-  return `<section class="event-card ${state.result ? "compact-result" : ""}"><div class="scene-strip" aria-hidden="true"></div><span class="eyebrow">Mit ${escapeHtml(state.participants[state.leaderIndex].name)} unterwegs</span><h2>${escapeHtml(card.title)}</h2><p>${escapeHtml(card.text)}</p><p class="leader-strip">${roleFor(state.leadRole).name} · ${escapeHtml(state.participants[state.leaderIndex].name)} hält das Handy</p>${state.notice ? `<p class="notice">${escapeHtml(state.notice)}</p>` : ""}${actions}</section>${!state.result && !state.rolling && !state.awaitingPhysicalRoll ? `<button class="button text" data-action="jokers">Joker ansehen</button>` : ""}`;
+  return `<section class="event-card ${state.result ? "compact-result" : ""}">${renderGameScene("ride")}<span class="eyebrow">Mit ${escapeHtml(state.participants[state.leaderIndex].name)} unterwegs</span><h2>${escapeHtml(card.title)}</h2><p>${escapeHtml(card.text)}</p><p class="leader-strip">${roleFor(state.leadRole).name} · ${escapeHtml(state.participants[state.leaderIndex].name)} hält das Handy</p>${state.notice ? `<p class="notice">${escapeHtml(state.notice)}</p>` : ""}${actions}</section>${!state.result && !state.rolling && !state.awaitingPhysicalRoll ? `<button class="button text" data-action="jokers">Joker ansehen</button>` : ""}`;
 }
 
 function renderSummit() {
@@ -427,7 +440,7 @@ function renderSummit() {
   else if (state.pendingSummitRoll !== null) actions = `<section class="event-card result-box"><div class="die">${state.pendingSummitRoll}</div><p class="result-copy">Schwelle: ${state.pendingThreshold}. Eine 1 scheitert immer.</p><div class="game-actions">${canUseJoker("rope") ? `<button class="button secondary" data-action="use-joker" data-value="rope">Seilführer-Joker einsetzen</button>` : ""}<button class="button" data-action="accept-summit-roll">Wurf gelten lassen</button></div></section>`;
   else if (state.result) actions = `<section class="event-card result-box"><div class="die">${state.result.roll ?? "↶"}</div><p class="result-copy">${state.result.copy}</p></section><button class="button" data-action="continue">${state.chapter === 6 ? "Auswertung ansehen" : "Nächste Etappe"}</button>`;
   else actions = `<p class="summit-note">${state.resources.energy >= 7 ? "Energiebonus aktiv: Schwelle −1." : "Mit Energie ab 7 sinkt die Gipfelschwelle um 1."} Bei 1 scheitert jeder Wurf.</p><div class="game-actions"><button class="button" data-action="attack">${state.diceMode === "physical" ? "Angreifen · selbst würfeln" : "Angreifen · würfeln"}</button><button class="button secondary" data-action="retreat">Umkehren</button></div>`;
-  return `<section class="summit-card"><span class="eyebrow">Mit ${escapeHtml(leader.name)} am Seil</span><h2>${hill.name}</h2><p>${hill.height} · ${hill.country} · 🎲 ≥ ${summitThreshold(state.chapter, activeDiceMax)}</p><p>${hill.scene}</p></section><p class="leader-strip">${roleFor(state.leadRole).name} · ${escapeHtml(leader.name)} hält das Handy</p>${state.notice ? `<p class="notice">${escapeHtml(state.notice)}</p>` : ""}${actions}${!state.result && !state.rolling && !state.awaitingPhysicalRoll && state.pendingSummitRoll === null ? `<button class="button text" data-action="jokers">Joker ansehen</button>` : ""}`;
+  return `<section class="summit-card">${renderGameScene("climb")}<span class="eyebrow">Mit ${escapeHtml(leader.name)} am Seil</span><h2>${hill.name}</h2><p>${hill.height} · ${hill.country} · 🎲 ≥ ${summitThreshold(state.chapter, activeDiceMax)}</p><p>${hill.scene}</p></section><p class="leader-strip">${roleFor(state.leadRole).name} · ${escapeHtml(leader.name)} hält das Handy</p>${state.notice ? `<p class="notice">${escapeHtml(state.notice)}</p>` : ""}${actions}${!state.result && !state.rolling && !state.awaitingPhysicalRoll && state.pendingSummitRoll === null ? `<button class="button text" data-action="jokers">Joker ansehen</button>` : ""}`;
 }
 
 function renderGame() {
@@ -438,22 +451,15 @@ function renderGame() {
   const progressPercent = Math.min(100, ((state.chapter + stageStep / (CONFIG.cardsPerChapter + 1)) / CONFIG.chapters.length) * 100);
   const routeStops = CONFIG.chapters.map((chapter, index) => {
     const status = index < state.chaptersCompleted ? "done" : index === state.chapter ? "current" : "";
-    return `<span class="route-stop ${status}" aria-label="${escapeHtml(chapter.name)}${status === "done" ? ", geschafft" : status === "current" ? ", aktuelle Etappe" : ""}" title="${escapeHtml(chapter.name)}"><i>${index < state.chaptersCompleted ? "✓" : index + 1}</i><small>${escapeHtml(chapter.country.slice(0, 3).toUpperCase())}</small></span>`;
+    return `<span class="route-stop ${status}" aria-label="${escapeHtml(chapter.name)}${status === "done" ? ", geschafft" : status === "current" ? ", aktuelle Etappe" : ""}" title="${escapeHtml(chapter.name)}"><i>${index < state.chaptersCompleted ? "✓" : index + 1}</i><small>${chapter.code}</small></span>`;
   }).join("");
-  const eventStops = [...Array(CONFIG.cardsPerChapter)].map((_, index) => `<i class="${state.phase === "event" && index === state.eventIndex && !state.resolved ? "current" : state.eventIndex > index || state.phase === "summit" || state.resolved && index === state.eventIndex ? "done" : ""}">${index + 1}</i>`).join("");
-  const summitStop = `<i class="summit-stop ${state.phase === "summit" ? state.resolved ? "done" : "current" : ""}">▲</i>`;
-  const stageLabel = state.phase === "event"
-    ? `RAD-ETAPPE · EREIGNIS ${state.eventIndex + 1}/${CONFIG.cardsPerChapter}`
-    : `GIPFEL · ${hill.name.toUpperCase()}`;
   const content = state.leaderConfirmed ? (state.phase === "event" ? renderEvent() : renderSummit()) : renderLeaderPrompt();
-  return shell(`<main class="game-screen"><div class="game-top"><div><span class="eyebrow">ALPEN-EXPEDITION</span><h1 class="chapter-name">${hill.name}</h1><p class="chapter-meta">${hill.country.toUpperCase()} · TAG ${state.chapter + 1} / 7</p></div><div class="summit-counter"><b>${state.summits}</b><span>GIPFEL</span></div></div>
+  return shell(`<main class="game-screen"><div class="game-top"><div class="chapter-heading"><h1 class="chapter-name">${hill.name}</h1><span class="chapter-height">${hill.height}</span></div>${resourceMarkup()}<div class="summit-counter"><b>${state.summits}</b><span>GIPFEL</span></div></div>
+    <div class="game-content">${content}</div>
     <section class="journey-panel" aria-label="Tourfortschritt">
-      <div class="journey-heading"><span>ROUTENKARTE</span><strong>ETAPPE ${state.chapter + 1} / 7</strong></div>
       <div class="journey-route"><div class="route-track"><i style="width:${progressPercent}%"></i></div><div class="route-stops">${routeStops}</div></div>
-      <div class="journey-progress" role="progressbar" aria-label="Fortschritt der Alpenroute" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(progressPercent)}"><i style="width:${progressPercent}%"></i></div>
-      <div class="stage-progress"><strong>${stageLabel}</strong><div class="stage-stops">${eventStops}${summitStop}</div></div>
     </section>
-    ${resourceMarkup()}${content}</main>`, true, true, true, true);
+    </main>`, true, true, true, true);
 }
 
 function renderEnd() {
@@ -625,7 +631,7 @@ document.addEventListener("keydown", event => {
 });
 
 function shell(content, help = false, jokerButton = false, exitButton = false, settingsButton = false) {
-  return `<div class="shell"><div class="topline"><div class="brand"><img class="brand-mark" src="images/icon.svg" alt=""> Project Green 7</div><div class="top-actions">${exitButton ? `<button class="icon-button" data-action="exit" aria-label="Tour beenden" title="Tour beenden">×</button>` : ""}${settingsButton ? `<button class="icon-button" data-action="settings" aria-label="Würfeleinstellungen ändern" title="Würfeleinstellungen">⚙</button>` : ""}${jokerButton ? `<button class="icon-button" data-action="jokers" aria-label="Joker ansehen" title="Joker ansehen">✳</button>` : ""}${help ? `<button class="icon-button" data-action="tutorial" aria-label="Hilfe öffnen">?</button>` : ""}</div></div>${content}</div>`;
+  return `<div class="shell"><div class="topline"><div class="brand"><img class="brand-mark" src="images/icon.svg" alt=""><div class="brand-copy"><span class="brand-name">Project Green 7</span><span class="brand-tagline">Alpen-Expedition</span></div></div><div class="top-actions">${exitButton ? `<button class="icon-button" data-action="exit" aria-label="Tour beenden" title="Tour beenden">×</button>` : ""}${settingsButton ? `<button class="icon-button" data-action="settings" aria-label="Würfeleinstellungen ändern" title="Würfeleinstellungen">⚙</button>` : ""}${jokerButton ? `<button class="icon-button" data-action="jokers" aria-label="Joker ansehen" title="Joker ansehen">✳</button>` : ""}${help ? `<button class="icon-button" data-action="tutorial" aria-label="Hilfe öffnen">?</button>` : ""}</div></div>${content}</div>`;
 }
 
 function resourceMarkup() {
