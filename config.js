@@ -1,7 +1,7 @@
 // Allgemeine Spielregeln
 const CONFIG = {
   subtitle: "7 Gipfel, 7 Länder - by fair means",
-  banner: "Eine Pixel Art Reise durch die Alpen",
+  banner: "Eine Pixel-Art Reise durch die Alpen",
   startValue: 7,
   maxValue: 9,
   cardsPerChapter: 3,
@@ -70,9 +70,9 @@ const CARDS = [
 const SUMMIT_EVENTS = {
   leicht: [
     { title: "Unerwarteter Steilhang", text: "Der Weg zieht plötzlich steil an.", low: { energy: -1, food: -1 }, high: { energy: -2, food: -1 } },
-    { title: "Wild gewordene Kuhherde", text: "Die Kühe kommen nicht nur aus dem Weg.", low: { energy: -1, food: -1 }, high: { energy: -2, food: -1 } },
-    { title: "Rutschige Stufen", text: "Der Pfad ist nass und jedes Trittstück will prüfen.", low: { energy: -1, food: -1 }, high: { energy: -2, food: -1 } },
-    { title: "Kurzer Nebel", text: "Die Sicht verschwindet, die Route bleibt nur eine Ahnung.", low: { energy: -1, food: -1 }, high: { energy: -2, food: -1 } },
+    { title: "Kuhherde am Felsband", text: "Die Kühe kommen auf euch zu.", low: { energy: -1, food: -1 }, high: { energy: -2, food: -1 } },
+    { title: "Rutschige Stufen", text: "Der Pfad ist nass und jeder Tritt ist eine Herausforderung.", low: { energy: -1, food: -1 }, high: { energy: -2, food: -1 } },
+    { title: "Leichter Nebel", text: "Die Sicht verschlechtert sich.", low: { energy: -1, food: -1 }, high: { energy: -2, food: -1 } },
     { title: "Lose Wegmarkierung", text: "Der rote Punkt zeigt plötzlich in die falsche Richtung.", low: { energy: -1, food: -1 }, high: { energy: -2, food: -1 } },
     { title: "Bachüberquerung", text: "Das Wasser ist kalt und die Steine sind glatt.", low: { energy: -1, food: -1 }, high: { energy: -2, food: -1 } },
     { title: "Starker Böenwind", text: "Eine Böe trifft euch genau von der Seite.", low: { energy: -1, food: -1 }, high: { energy: -2, food: -1 } },
@@ -80,13 +80,13 @@ const SUMMIT_EVENTS = {
   ],
   mittel: [
     { title: "Steilhang ohne Halt", text: "Die nächste Passage verlangt alle Kräfte.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
-    { title: "Kuhherde am Felsband", text: "Die Herde steht genau auf dem schmalen Weg.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
+    { title: "Wild gewordene Kuhherde", text: "Die Herde steht genau auf dem schmalen Weg.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
     { title: "Felsrutsch", text: "Lose Steine machen das Weiterkommen unberechenbar.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
     { title: "Dichter Nebel", text: "Der Weg ist kaum noch zu erkennen.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
     { title: "Schneefeld mit Spalten", text: "Jeder Schritt braucht Konzentration.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
     { title: "Kalter Regenschauer", text: "Der Weg wird glatt und die Kleidung schwer.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
     { title: "Geröllkante", text: "Unter den Füßen verschiebt sich der Boden.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
-    { title: "Abbruch der Route", text: "Der bekannte Weg endet überraschend.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } }
+    { title: "Auf Komoot kein Verlass", text: "Der bekannte Weg endet überraschend.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } }
   ],
   schwer: [
     { title: "Ausgesetzter Steilhang", text: "Der Anstieg ist steil, lang und ohne Ausweichmöglichkeit.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
@@ -95,7 +95,7 @@ const SUMMIT_EVENTS = {
     { title: "Weißer Nebel", text: "Ohne Sicht wird jede Entscheidung schwerer.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
     { title: "Gletscherbruch", text: "Die Eisfläche fordert sichere Schritte.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
     { title: "Blizzard", text: "Wind und Schnee greifen von allen Seiten an.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
-    { title: "Schmale Eisrinne", text: "Nur ein schmaler Weg führt weiter.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
+    { title: "Eistunnel", text: "Nur ein schmaler Weg durch ein dunkles Loch führt nach oben.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
     { title: "Langer Höhenanstieg", text: "Die Luft wird dünner und jeder Schritt bleibt.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } }
   ]
 };
@@ -107,12 +107,12 @@ const RESOURCE_NAMES = { energy: "Energie", food: "Proviant", morale: "Moral" };
 // Benutzeroberfläche
 const UI_TEXTS = {
   menu: {
-    eyebrow: "A CO-OP ADVENTURE",
+    eyebrow: "Ein kooperatives Alpen-Abenteuer",
     title: "Immer weiter",
     newGame: "Neues Spiel",
     tutorial: "So wird gespielt",
     about: "Über das Spiel",
-    foot: "Ein kooperatives Alpen-Abenteuer"
+    foot: "Ein Wihnachtsgeschenk für Nino Schneyer"
   },
   setup: {
     eyebrow: "Bevor es losgeht",
@@ -131,14 +131,14 @@ const UI_TEXTS = {
   dice: {
     title: "Würfel",
     maxLabel: "Maximale Augenzahl",
-    integerHint: (min, max) => `Ganze Zahl von ${min} bis ${max}.`,
     modeLabel: "Würfelart",
-    digital: "Digital",
     physical: "Analog",
     physicalHelp: "Ihr würfelt selbst und tragt das Ergebnis ein.",
+    digital: "Digital",
     digitalHelp: "Das Spiel würfelt für euch.",
-    rangeError: (min, max) => `Die Augenzahl muss eine ganze Zahl von ${min} bis ${max} sein.`,
-    modeError: "Wählt eine Würfelart aus."
+    modeError: "Wählt eine Würfelart aus.",
+    integerHint: (min, max) => `Ganze Zahl von ${min} bis ${max}.`,
+    rangeError: (min, max) => `Die Augenzahl muss eine ganze Zahl von ${min} bis ${max} sein.`
   },
   validation: {
     missingName: "Gebt allen einen Namen.",
@@ -161,7 +161,7 @@ const UI_TEXTS = {
     goodLuck: "Glück",
     withLeader: "Mit",
     onTheRoad: "unterwegs",
-    holdsPhone: "hält das Handy",
+    holdsPhone: "führt an und würfelt",
     jokers: "Joker ansehen",
     continue: "Weiter"
   },
