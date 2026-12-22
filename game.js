@@ -5,13 +5,13 @@ const CONFIG = {
   maxValue: 9,
   cardsPerChapter: 3,
   chapters: [
-    { name: "Gran Paradiso", height: "4061 m", country: "Italien", code: "IT", difficulty: "mittel", scene: "Der erste lange Anstieg liegt vor euch.", fact: "Ein guter Anfang. Italien liegt hinter euch. Der Rest der Alpen wartet schon." },
-    { name: "Mont Blanc", height: "4805 m", country: "Frankreich", code: "FR", difficulty: "schwer", scene: "Die Luft wird dünner. Vor euch liegt der höchste Gipfel der Alpen.", fact: "Höchster Berg der Alpen. Die Aussicht ist verdient, die Abfahrt auch." },
-    { name: "Dufourspitze", height: "4634 m", country: "Schweiz", code: "CH", difficulty: "schwer", scene: "Der Fels wird steiler und der Blick reicht weit über die Grenze.", fact: "Die Dufourspitze ist der höchste Gipfel der Schweiz." },
-    { name: "Vorder Grauspitz", height: "2599 m", country: "Liechtenstein", code: "LI", difficulty: "leicht", scene: "Ein kleines Land, ein ernstzunehmender Gipfel.", fact: "Der Vorder Grauspitz ist Liechtensteins höchster Berg." },
-    { name: "Zugspitze", height: "2962 m", country: "Deutschland", code: "DE", difficulty: "leicht", scene: "Auf dem Gipfel ist heute gut was los. Gemeinsam findet ihr euren Weg nach oben.", fact: "Die Zugspitze ist Deutschlands höchster Berg." },
-    { name: "Großglockner", height: "3798 m", country: "Österreich", code: "AT", difficulty: "mittel", scene: "Der Großglockner macht seinem Namen alle Ehre.", fact: "Der Großglockner ist Österreichs höchster Berg." },
-    { name: "Triglav", height: "2864 m", country: "Slowenien", code: "SI", difficulty: "leicht", scene: "Der letzte Gipfel. Noch einmal zusammen anpacken.", fact: "Der Triglav ist Sloweniens höchster Berg und ein nationales Symbol." }
+    { name: "Gran Paradiso", height: "4061 m", country: "Italien", code: "IT", difficulty: "mittel", scene: "Der erste lange Anstieg liegt vor euch." },
+    { name: "Mont Blanc", height: "4805 m", country: "Frankreich", code: "FR", difficulty: "schwer", scene: "Die Luft wird dünner. Vor euch liegt der höchste Gipfel der Alpen."},
+    { name: "Dufourspitze", height: "4634 m", country: "Schweiz", code: "CH", difficulty: "schwer", scene: "Der Fels wird steiler und der Blick reicht weit über die Grenze."},
+    { name: "Vorder Grauspitz", height: "2599 m", country: "Liechtenstein", code: "LI", difficulty: "leicht", scene: "Ein kleines Land, ein ernstzunehmender Gipfel."},
+    { name: "Zugspitze", height: "2962 m", country: "Deutschland", code: "DE", difficulty: "leicht", scene: "Auf dem Gipfel ist heute gut was los. Gemeinsam findet ihr euren Weg nach oben." },
+    { name: "Großglockner", height: "3798 m", country: "Österreich", code: "AT", difficulty: "mittel", scene: "Der Großglockner macht seinem Namen alle Ehre." },
+    { name: "Triglav", height: "2864 m", country: "Slowenien", code: "SI", difficulty: "leicht", scene: "Der letzte Gipfel. Noch einmal zusammen anpacken." }
   ]
 };
 const DICE_MIN = 4;
@@ -377,7 +377,7 @@ function completeSummit() {
   state.resources.morale = CONFIG.maxValue;
   state.result = {
     roll: null,
-    copy: `Der Gipfel ist erreicht. Moral ist wieder auf Maximum. ${hill.fact}`,
+    copy: `Der Gipfel ist erreicht. Moral ist wieder auf Maximum.`,
     summit: true,
     outcome: "success"
   };
@@ -399,7 +399,7 @@ function retreatFromSummit() {
   state.summitRoll = null;
   state.summitRollDiceMax = null;
   state.summitCost = null;
-  state.result = { roll: null, copy: `Ihr kehrt gemeinsam um. Moral −${moraleCost}. ${CONFIG.chapters[state.chapter].fact} Der Gipfel zählt nicht.`, summit: true, outcome: "retreated" };
+  state.result = { roll: null, copy: `Ihr kehrt gemeinsam um. Moral −${moraleCost}. Der Gipfel zählt nicht.`, summit: true, outcome: "retreated" };
   state.resolved = true;
   render();
 }
