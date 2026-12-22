@@ -121,6 +121,9 @@ h1 { font-weight: 900; text-transform: uppercase; color: var(--deep-pine); }
 .route-stop i { width: 22px; height: 22px; display: grid; place-items: center; border: 3px solid var(--ink); background: var(--panel); box-shadow: 2px 2px 0 var(--ink); font-style: normal; font-size: 9px; font-weight: 900; z-index: 1; }
 .route-stop small { font-size: 7px; font-weight: 900; }
 .route-stop.done i { background: var(--leaf); }
+.route-stop.failed i { background: var(--coral); color: var(--white); }
+.route-stop.retreated i { background: var(--sun); }
+.route-start i { background: var(--leaf); }
 .route-stop.current i { background: var(--sun); animation: pixel-pulse 1s steps(2, end) infinite; }
 @keyframes pixel-pulse { 50% { transform: translateY(-2px); } }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }

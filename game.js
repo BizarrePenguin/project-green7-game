@@ -139,7 +139,7 @@ function newGame(participants) {
     screen: "game", participants: participants.map(player => ({ ...player })), diceMax, diceMode, resources: { energy: CONFIG.startValue, food: CONFIG.startValue, morale: CONFIG.startValue },
     deck: shuffled(CARDS), chapter: 0, eventIndex: 0, phase: "event", currentCard: null,
     result: null, rolling: false, awaitingPhysicalRoll: false, activeRollDiceMax: null, activeRiskSuccessFrom: null, rollInputError: "", pendingSummitRoll: null, pendingSummitDiceMax: null, pendingThreshold: null,
-    summits: 0, chaptersCompleted: 0, resolved: false, leaderConfirmed: false,
+    summits: 0, chaptersCompleted: 0, chapterOutcomes: [], resolved: false, leaderConfirmed: false,
     leaderIndex: -1, leadHistory: [], usedJokers: Object.fromEntries(ROLES.map(role => [role.id, false])), notice: ""
   };
   modal = null;
@@ -309,6 +309,7 @@ function finalizeSummitRoll() {
   const success = roll >= threshold;
   if (success) state.summits++;
   state.chaptersCompleted = state.chapter + 1;
+  state.chapterOutcomes[state.chapter] = success ? "success" : "failed";
   if (!success) changeResources({ energy: -3, morale: -1 });
   state.result = { roll, copy: success ? `Geschafft! ${roll} reicht für den Gipfel (Schwelle ${threshold}). ${hill.fact}` : `${roll} reicht nicht; Energie −3, Moral −1. Schwelle war ${threshold}. ${hill.fact}`, summit: true };
   state.pendingSummitRoll = null;
@@ -321,6 +322,7 @@ function finalizeSummitRoll() {
 function retreatFromSummit() {
   if (!state.leaderConfirmed || state.resolved) return;
   state.chaptersCompleted = state.chapter + 1;
+  state.chapterOutcomes[state.chapter] = "retreated";
   state.result = { roll: null, copy: `Ihr kehrt gemeinsam um. ${CONFIG.chapters[state.chapter].fact} Der Gipfel zählt nicht.` };
   state.resolved = true;
   render();
@@ -445,19 +447,27 @@ function renderSummit() {
 
 function renderGame() {
   const hill = CONFIG.chapters[state.chapter];
-  const stageStep = state.phase === "event"
+  const eventStep = state.phase === "event"
     ? state.eventIndex + (state.resolved ? 1 : 0)
-    : CONFIG.cardsPerChapter + (state.resolved ? 1 : 0);
-  const progressPercent = Math.min(100, ((state.chapter + stageStep / (CONFIG.cardsPerChapter + 1)) / CONFIG.chapters.length) * 100);
+    : CONFIG.cardsPerChapter;
+  const progressPercent = state.phase === "summit"
+    ? ((state.chapter + 1) / CONFIG.chapters.length) * 100
+    : ((state.chapter + eventStep / (CONFIG.cardsPerChapter + 1)) / CONFIG.chapters.length) * 100;
+  const startStop = `<span class="route-stop route-start" aria-label="Start"><i>S</i><small>START</small></span>`;
   const routeStops = CONFIG.chapters.map((chapter, index) => {
-    const status = index < state.chaptersCompleted ? "done" : index === state.chapter ? "current" : "";
-    return `<span class="route-stop ${status}" aria-label="${escapeHtml(chapter.name)}${status === "done" ? ", geschafft" : status === "current" ? ", aktuelle Etappe" : ""}" title="${escapeHtml(chapter.name)}"><i>${index < state.chaptersCompleted ? "✓" : index + 1}</i><small>${chapter.code}</small></span>`;
+    const outcome = state.chapterOutcomes[index];
+    const status = index < state.chaptersCompleted
+      ? outcome === "failed" ? "failed" : outcome === "retreated" ? "retreated" : "done"
+      : index === state.chapter ? "current" : "";
+    const symbol = status === "done" ? "✓" : status === "failed" ? "×" : status === "retreated" ? "↶" : index + 1;
+    const statusLabel = status === "done" ? ", geschafft" : status === "failed" ? ", nicht geschafft" : status === "retreated" ? ", umgekehrt" : status === "current" ? ", aktuelle Etappe" : "";
+    return `<span class="route-stop ${status}" aria-label="${escapeHtml(chapter.name)}${statusLabel}" title="${escapeHtml(chapter.name)}"><i>${symbol}</i><small>${chapter.code}</small></span>`;
   }).join("");
   const content = state.leaderConfirmed ? (state.phase === "event" ? renderEvent() : renderSummit()) : renderLeaderPrompt();
   return shell(`<main class="game-screen"><div class="game-top"><div class="chapter-heading"><h1 class="chapter-name">${hill.name}</h1><span class="chapter-height">${hill.height}</span></div>${resourceMarkup()}<div class="summit-counter"><b>${state.summits}</b><span>GIPFEL</span></div></div>
     <div class="game-content">${content}</div>
     <section class="journey-panel" aria-label="Tourfortschritt">
-      <div class="journey-route"><div class="route-track"><i style="width:${progressPercent}%"></i></div><div class="route-stops">${routeStops}</div></div>
+      <div class="journey-route"><div class="route-track"><i style="width:${progressPercent}%"></i></div><div class="route-stops">${startStop}${routeStops}</div></div>
     </section>
     </main>`, true, true, true, true);
 }
