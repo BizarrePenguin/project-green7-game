@@ -29,6 +29,19 @@ class Spiel {
     await expect(this.page.locator(".leader-card")).toBeVisible();
   }
 
+  async neuesSoloSpiel(name = "Anna", role = "cook", diceMax = 6, würfelart = "digital") {
+    await this.page.getByRole("button", { name: "Neues Spiel" }).click();
+    await this.page.locator('[data-action="mode"][data-value="solo"]').click();
+    await this.page.locator("#setup-dice-max").fill(String(diceMax));
+    if (würfelart === "physical") {
+      await this.page.locator('[data-action="dice-mode"][data-scope="setup"][data-value="physical"]').click();
+    }
+    await this.page.locator('[data-player-name="0"]').fill(name);
+    await this.page.locator('[data-player-role="0"]').selectOption(role);
+    await this.page.getByRole("button", { name: "Auf geht's" }).click();
+    await expect(this.page.locator(".event-card")).toBeVisible();
+  }
+
   async führungÜbernehmen(index = 0) {
     const eigeneFührung = this.page.getByRole("button", { name: "Ich übernehme" });
     if (await eigeneFührung.count()) {

@@ -5,6 +5,7 @@ const CONFIG = {
   startValue: 7,
   maxValue: 9,
   cardsPerChapter: 3,
+  soloNames: ["Alpenfuchs", "Gipfelgeist", "Wolkenläufer", "Steinadler", "Kletterkeks", "Felsflitzer", "Höhenwolf", "Nebellöwe"],
   chapters: [
     { name: "Gran Paradiso", height: "4061 m", country: "Italien", code: "IT", difficulty: "mittel", scene: "Der erste lange Anstieg liegt vor euch." },
     { name: "Mont Blanc", height: "4805 m", country: "Frankreich", code: "FR", difficulty: "schwer", scene: "Die Luft wird dünner. Vor euch liegt der höchste Gipfel der Alpen."},
@@ -117,7 +118,12 @@ const UI_TEXTS = {
   setup: {
     eyebrow: "Bevor es losgeht",
     title: "Spiel vorbereiten",
-    copy: "Stellt euer Team und die Würfelregeln für diese Tour ein.",
+    copy: "Wählt euren Spielmodus und stellt die Würfelregeln für diese Tour ein.",
+    modeTitle: "Spielmodus",
+    modeCopy: "Solo oder Team",
+    solo: "Solo",
+    soloCopy: "Eine Person übernimmt in jeder Szene die Führung.",
+    team: "Team",
     teamTitle: "Team",
     teamCopy: "Gruppengröße und Rollen",
     nameLabel: "Name",

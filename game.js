@@ -30,6 +30,9 @@ function shuffled(items) {
 
 function roleFor(roleId) { return ROLES.find(role => role.id === roleId); }
 function roleOwnerIndex(roleId) { return state.participants.findIndex(player => player.role === roleId); }
+function suggestedSoloName() {
+  return CONFIG.soloNames[Math.floor(Math.random() * CONFIG.soloNames.length)];
+}
 
 function diceSettingsError(settings) {
   if (!Number.isInteger(settings.diceMax) || settings.diceMax < DICE_MIN || settings.diceMax > DICE_MAX_LIMIT) {
@@ -48,8 +51,8 @@ function setupError() {
   const diceError = diceSettingsError(state);
   if (diceError) return diceError;
   const normalizedNames = state.participants.map(player => player.name.trim().toLocaleLowerCase());
-  if (state.participants.some(player => !player.name.trim())) return UI_TEXTS.validation.missingName;
-  if (new Set(normalizedNames).size !== normalizedNames.length) return UI_TEXTS.validation.distinctNames;
+  if (state.mode !== "solo" && state.participants.some(player => !player.name.trim())) return UI_TEXTS.validation.missingName;
+  if (state.mode !== "solo" && new Set(normalizedNames).size !== normalizedNames.length) return UI_TEXTS.validation.distinctNames;
   if (state.participants.some(player => !player.role)) return UI_TEXTS.validation.missingRole;
   if (new Set(state.participants.map(player => player.role)).size !== state.participants.length) return UI_TEXTS.validation.distinctRoles;
   return "";
@@ -57,15 +60,21 @@ function setupError() {
 
 function openSetup() {
   const participants = state.participants?.map(player => ({ ...player })) ?? [];
+  const mode = state.mode ?? (participants.length === 1 ? "solo" : "team");
+  const soloNameSuggestion = state.soloNameSuggestion ?? (mode === "solo" ? suggestedSoloName() : undefined);
   state = {
     screen: "setup",
-    playerCount: Math.max(2, Math.min(5, participants.length || 3)),
+    mode,
+    playerCount: mode === "solo" ? 1 : Math.max(2, Math.min(5, participants.length || 3)),
     participants,
+    soloNameSuggestion,
     diceMax: state.diceMax ?? 6,
     diceMode: state.diceMode ?? "digital"
   };
+  if (mode === "solo") state.participants.length = 1;
   while (state.participants.length < state.playerCount) state.participants.push({ name: "", role: "" });
   state.participants.length = state.playerCount;
+  if (mode === "solo" && !state.participants[0].name.trim()) state.participants[0].name = soloNameSuggestion;
   modal = null;
   render();
 }
@@ -78,8 +87,12 @@ function openDiceSettings() {
 
 function newGame(participants) {
   const { diceMax, diceMode } = state;
+  const gameParticipants = participants.map(player => ({
+    ...player,
+    name: player.name.trim() || state.soloNameSuggestion
+  }));
   state = {
-    screen: "game", participants: participants.map(player => ({ ...player })), diceMax, diceMode, resources: { energy: CONFIG.startValue, food: CONFIG.startValue, morale: CONFIG.startValue },
+    screen: "game", mode: state.mode, participants: gameParticipants, diceMax, diceMode, resources: { energy: CONFIG.startValue, food: CONFIG.startValue, morale: CONFIG.startValue },
     deck: shuffled(CARDS), chapter: 0, eventIndex: 0, phase: "event", currentCard: null,
     result: null, rolling: false, awaitingPhysicalRoll: false, activeRollDiceMax: null, activeRiskSuccessFrom: null, rollInputError: "",
     summitEvents: [], summitEventIndex: 0, currentSummitEvent: null, summitRoll: null, summitRollDiceMax: null, summitCost: null, summitStarted: false,
@@ -97,6 +110,19 @@ function prepareLeader(roleId) {
   state.leaderConfirmed = false;
 }
 
+function recordLeader(index) {
+  const player = state.participants[index];
+  const scenario = state.phase === "event" ? state.currentCard.title : CONFIG.chapters[state.chapter].name;
+  state.leadHistory.push({ name: player.name, role: roleFor(state.leadRole).name, scenario, chapter: state.chapter + 1, phase: state.phase });
+}
+
+function confirmSoloLeader() {
+  if (state.mode !== "solo" || state.leaderConfirmed) return;
+  state.leaderIndex = 0;
+  state.leaderConfirmed = true;
+  recordLeader(0);
+}
+
 function drawCard() {
   state.currentCard = state.deck.pop();
   state.phase = "event";
@@ -104,15 +130,14 @@ function drawCard() {
   state.resolved = false;
   state.notice = "";
   prepareLeader(state.currentCard.leadRole);
+  confirmSoloLeader();
 }
 
 function confirmLeader(index = state.leaderIndex) {
   if (index < 0 || !state.participants[index] || state.leaderConfirmed) return;
   state.leaderIndex = index;
   state.leaderConfirmed = true;
-  const player = state.participants[index];
-  const scenario = state.phase === "event" ? state.currentCard.title : CONFIG.chapters[state.chapter].name;
-  state.leadHistory.push({ name: player.name, role: roleFor(state.leadRole).name, scenario, chapter: state.chapter + 1, phase: state.phase });
+  recordLeader(index);
   state.notice = "";
   render();
 }
@@ -188,6 +213,7 @@ function beginSummit() {
   state.summitStarted = false;
   state.notice = "";
   prepareLeader("rope");
+  confirmSoloLeader();
 }
 
 function resolveSummitRoll(roll, diceMax) {
@@ -336,7 +362,7 @@ function canUseJoker(roleId) {
   if (roleId === "cook") return state.resources.food < CONFIG.maxValue;
   if (roleId === "morale") return state.resources.morale < CONFIG.maxValue;
   if (roleId === "mechanic") return state.phase === "event" && state.leaderConfirmed && !state.resolved && !state.rolling && !state.awaitingPhysicalRoll;
-  if (roleId === "navigator") return state.phase === "event" && !state.leaderConfirmed && !state.resolved && state.deck.length > 0;
+  if (roleId === "navigator") return state.phase === "event" && (state.mode === "solo" || !state.leaderConfirmed) && !state.resolved && state.deck.length > 0;
   if (roleId === "rope") return state.phase === "summit" && state.currentSummitEvent !== null && !state.resolved;
   return false;
 }
@@ -373,9 +399,14 @@ function renderMenu() {
 
 function renderSetup() {
   const error = setupError();
+  const playerConfigs = state.participants.map((player, index) => {
+    const roleConfig = `<label for="player-role-${index}">${UI_TEXTS.setup.roleLabel}</label><select id="player-role-${index}" data-player-role="${index}"><option value="">${UI_TEXTS.setup.rolePlaceholder}</option>${ROLES.map(role => { const taken = state.participants.some((other, otherIndex) => otherIndex !== index && other.role === role.id); return `<option value="${role.id}" ${player.role === role.id ? "selected" : ""} ${taken ? "disabled" : ""}>${role.name}${taken ? ` · ${UI_TEXTS.setup.roleAssigned}` : ""}</option>`; }).join("")}</select><span class="role-description">${player.role ? escapeHtml(roleFor(player.role).text) : ""}</span>`;
+    return `<div class="player-config"><label for="player-name-${index}">${UI_TEXTS.setup.nameLabel}</label><input id="player-name-${index}" data-player-name="${index}" maxlength="18" autocomplete="name" placeholder="${UI_TEXTS.setup.namePlaceholder}" value="${escapeHtml(player.name)}">${roleConfig}</div>`;
+  }).join("");
   return shell(`<main class="setup-screen"><span class="eyebrow">${UI_TEXTS.setup.eyebrow}</span><h1 class="section-title">${UI_TEXTS.setup.title}</h1><p class="section-copy">${UI_TEXTS.setup.copy}</p>
-    <section class="setup-group"><h2 class="setup-group-title">${UI_TEXTS.setup.teamTitle}</h2><p class="section-copy">${UI_TEXTS.setup.teamCopy}</p><div class="segmented" aria-label="${UI_TEXTS.setup.teamCopy}">${[2,3,4,5].map(count => `<button class="segment" data-action="players" data-value="${count}" aria-pressed="${state.playerCount === count}">${count}</button>`).join("")}</div>
-    <div class="role-list">${state.participants.map((player, index) => `<div class="player-config"><label for="player-name-${index}">${UI_TEXTS.setup.nameLabel}</label><input id="player-name-${index}" data-player-name="${index}" maxlength="18" autocomplete="name" placeholder="${UI_TEXTS.setup.namePlaceholder}" value="${escapeHtml(player.name)}"><label for="player-role-${index}">${UI_TEXTS.setup.roleLabel}</label><select id="player-role-${index}" data-player-role="${index}"><option value="">${UI_TEXTS.setup.rolePlaceholder}</option>${ROLES.map(role => { const taken = state.participants.some((other, otherIndex) => otherIndex !== index && other.role === role.id); return `<option value="${role.id}" ${player.role === role.id ? "selected" : ""} ${taken ? "disabled" : ""}>${role.name}${taken ? ` · ${UI_TEXTS.setup.roleAssigned}` : ""}</option>`; }).join("")}</select><span class="role-description">${player.role ? escapeHtml(roleFor(player.role).text) : ""}</span></div>`).join("")}</div></section>
+    <section class="setup-group"><h2 class="setup-group-title">${UI_TEXTS.setup.modeTitle}</h2><p class="section-copy">${UI_TEXTS.setup.modeCopy}</p><div class="segmented" aria-label="${UI_TEXTS.setup.modeTitle}"><button class="segment" data-action="mode" data-value="team" aria-pressed="${state.mode === "team"}">${UI_TEXTS.setup.team}</button><button class="segment" data-action="mode" data-value="solo" aria-pressed="${state.mode === "solo"}">${UI_TEXTS.setup.solo}</button></div></section>
+    <section class="setup-group"><h2 class="setup-group-title">${state.mode === "solo" ? UI_TEXTS.setup.solo : UI_TEXTS.setup.teamTitle}</h2><p class="section-copy">${state.mode === "solo" ? UI_TEXTS.setup.soloCopy : UI_TEXTS.setup.teamCopy}</p>${state.mode === "team" ? `<div class="segmented" aria-label="${UI_TEXTS.setup.teamCopy}">${[2,3,4,5].map(count => `<button class="segment" data-action="players" data-value="${count}" aria-pressed="${state.playerCount === count}">${count}</button>`).join("")}</div>` : ""}
+    <div class="role-list">${playerConfigs}</div></section>
     ${renderDiceSettings(state, "setup")}
     <p class="setup-error" role="status">${error}</p><div class="setup-footer"><button class="button" data-action="begin-game" ${error ? "disabled" : ""}>${UI_TEXTS.setup.start}</button><button class="button text" data-action="menu">${UI_TEXTS.setup.back}</button></div></main>`);
 }
@@ -599,6 +630,16 @@ app.addEventListener("click", event => {
   const action = button.dataset.action;
   if (action === "menu") { state = { screen: "menu" }; modal = null; }
   else if (action === "setup") openSetup();
+  else if (action === "mode") {
+    state.mode = button.dataset.value;
+    state.playerCount = state.mode === "solo" ? 1 : Math.max(2, state.playerCount);
+    while (state.participants.length < state.playerCount) state.participants.push({ name: "", role: "" });
+    state.participants.length = state.playerCount;
+    if (state.mode === "solo") {
+      state.soloNameSuggestion ??= suggestedSoloName();
+      if (!state.participants[0].name.trim()) state.participants[0].name = state.soloNameSuggestion;
+    }
+  }
   else if (action === "exit") modal = { type: "exit" };
   else if (action === "cancel-exit") modal = null;
   else if (action === "confirm-exit") { state = { screen: "menu" }; modal = null; }

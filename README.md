@@ -2,7 +2,7 @@
 
 A retro pixel-art cooperative alpine adventure inspired by the Project Green 7 tour. Players travel together by bike and on foot, manage shared supplies, and see how many of the seven highest peaks in the Alpine countries they can reach.
 
-The game is in German and designed for one phone passed around a group of 2 to 5 people. It is a personal, lightweight project.
+The game is in German and supports both solo play and in a group of 2 to 5 people. It is a personal, lightweight project.
 
 ## Play
 
@@ -10,7 +10,7 @@ Play on [GitHub Pages](https://bizarrepenguin.github.io/project-green7-game/). T
 
 ![QR-Code für Immer weiter – Project Green 7](assets/qr-code//qr-code.svg)
 
-At the start, each person enters a name and chooses a unique role. Scenarios have a matching lead role; when that role is not in the group, the group picks who takes the phone. The group discusses choices together while the named lead handles the current screen.
+At the start, choose solo or team play. In team mode, each person enters a name and chooses a unique role. Scenarios have a matching lead role; when that role is not in the group, the group picks who takes the phone and rolles the dice. The group discusses choices together while the named lead handles the current screen. In solo mode, the person can keep a randomly selected pseudonym from the configured list or enter their own name, choose one role, automatically lead every scene, and have that role's Joker.
 
 Each chapter has three random cycling events followed by a summit. Cycling events offer a safer fixed outcome or a riskier die roll. At the summit, the group faces 2 to 4 random events. A die roll chooses a lower or higher cost for each event; the team then pays energy and supplies to continue or loses morale by turning back. A direct retreat before the first event costs 1 morale, while a retreat after the climb has started costs 3. Reaching the summit restores morale to its maximum. Energy and supplies can only be gained on cycling stages. If any shared value reaches zero, the tour ends.
 
