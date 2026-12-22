@@ -5,13 +5,13 @@ const CONFIG = {
   maxValue: 9,
   cardsPerChapter: 3,
   chapters: [
-    { name: "Gran Paradiso", height: "4061 m", country: "Italien", code: "IT", successProbability: 2 / 3, scene: "Der erste lange Anstieg liegt vor euch.", fact: "Ein guter Anfang. Italien liegt hinter euch. Der Rest der Alpen wartet schon." },
-    { name: "Mont Blanc", height: "4805 m", country: "Frankreich", code: "FR", successProbability: 1 / 3, scene: "Die Luft wird dünner. Vor euch liegt der höchste Gipfel der Alpen.", fact: "Höchster Berg der Alpen. Die Aussicht ist verdient, die Abfahrt auch." },
-    { name: "Dufourspitze", height: "4634 m", country: "Schweiz", code: "CH", successProbability: 1 / 3, scene: "Der Fels wird steiler und der Blick reicht weit über die Grenze.", fact: "Die Dufourspitze ist der höchste Gipfel der Schweiz." },
-    { name: "Vorder Grauspitz", height: "2599 m", country: "Liechtenstein", code: "LI", successProbability: 2 / 3, scene: "Ein kleines Land, ein ernstzunehmender Gipfel.", fact: "Der Vorder Grauspitz ist Liechtensteins höchster Berg." },
-    { name: "Zugspitze", height: "2962 m", country: "Deutschland", code: "DE", successProbability: 2 / 3, scene: "Auf dem Gipfel ist heute gut was los. Gemeinsam findet ihr euren Weg nach oben.", fact: "Die Zugspitze ist Deutschlands höchster Berg." },
-    { name: "Großglockner", height: "3798 m", country: "Österreich", code: "AT", successProbability: 1 / 3, scene: "Der Großglockner macht seinem Namen alle Ehre.", fact: "Der Großglockner ist Österreichs höchster Berg." },
-    { name: "Triglav", height: "2864 m", country: "Slowenien", code: "SI", successProbability: 2 / 3, scene: "Der letzte Gipfel. Noch einmal zusammen anpacken.", fact: "Der Triglav ist Sloweniens höchster Berg und ein nationales Symbol." }
+    { name: "Gran Paradiso", height: "4061 m", country: "Italien", code: "IT", difficulty: "mittel", scene: "Der erste lange Anstieg liegt vor euch.", fact: "Ein guter Anfang. Italien liegt hinter euch. Der Rest der Alpen wartet schon." },
+    { name: "Mont Blanc", height: "4805 m", country: "Frankreich", code: "FR", difficulty: "schwer", scene: "Die Luft wird dünner. Vor euch liegt der höchste Gipfel der Alpen.", fact: "Höchster Berg der Alpen. Die Aussicht ist verdient, die Abfahrt auch." },
+    { name: "Dufourspitze", height: "4634 m", country: "Schweiz", code: "CH", difficulty: "schwer", scene: "Der Fels wird steiler und der Blick reicht weit über die Grenze.", fact: "Die Dufourspitze ist der höchste Gipfel der Schweiz." },
+    { name: "Vorder Grauspitz", height: "2599 m", country: "Liechtenstein", code: "LI", difficulty: "leicht", scene: "Ein kleines Land, ein ernstzunehmender Gipfel.", fact: "Der Vorder Grauspitz ist Liechtensteins höchster Berg." },
+    { name: "Zugspitze", height: "2962 m", country: "Deutschland", code: "DE", difficulty: "leicht", scene: "Auf dem Gipfel ist heute gut was los. Gemeinsam findet ihr euren Weg nach oben.", fact: "Die Zugspitze ist Deutschlands höchster Berg." },
+    { name: "Großglockner", height: "3798 m", country: "Österreich", code: "AT", difficulty: "mittel", scene: "Der Großglockner macht seinem Namen alle Ehre.", fact: "Der Großglockner ist Österreichs höchster Berg." },
+    { name: "Triglav", height: "2864 m", country: "Slowenien", code: "SI", difficulty: "leicht", scene: "Der letzte Gipfel. Noch einmal zusammen anpacken.", fact: "Der Triglav ist Sloweniens höchster Berg und ein nationales Symbol." }
   ]
 };
 const DICE_MIN = 4;
@@ -49,12 +49,44 @@ const CARDS = [
   { title: "Die Kette springt", text: "Ein Knacken, ein Ruck, dann ist die Kette neben statt auf dem Ritzel.", leadRole: "mechanic", safe: { label: "Sauber wieder auflegen", effects: { energy: -1 }, text: "Energie −1" }, risk: { good: { effects: { energy: 2 }, text: "Energie +2" }, bad: { effects: { energy: -3 }, text: "Energie −3" } } },
   { title: "Gipfelstau", text: "Kurz vor dem Gipfel wird es eng. Auch hier gibt es offenbar Stoßzeiten.", leadRole: "rope", safe: { label: "Warten und durchatmen", effects: { energy: 1 }, text: "Energie +1" }, risk: { good: { effects: { morale: 2 }, text: "Moral +2" }, bad: { effects: { morale: -2 }, text: "Moral −2" } } }
 ];
+const SUMMIT_EVENTS = {
+  leicht: [
+    { title: "Unerwarteter Steilhang", text: "Der Weg zieht plötzlich steil an.", low: { energy: -1, food: -1 }, high: { energy: -2, food: -1 } },
+    { title: "Wild gewordene Kuhherde", text: "Die Kühe kommen nicht nur aus dem Weg.", low: { energy: -1, food: -1 }, high: { energy: -2, food: -1 } },
+    { title: "Rutschige Stufen", text: "Der Pfad ist nass und jedes Trittstück will prüfen.", low: { energy: -1, food: -1 }, high: { energy: -2, food: -1 } },
+    { title: "Kurzer Nebel", text: "Die Sicht verschwindet, die Route bleibt nur eine Ahnung.", low: { energy: -1, food: -1 }, high: { energy: -2, food: -1 } },
+    { title: "Lose Wegmarkierung", text: "Der rote Punkt zeigt plötzlich in die falsche Richtung.", low: { energy: -1, food: -1 }, high: { energy: -2, food: -1 } },
+    { title: "Bachüberquerung", text: "Das Wasser ist kalt und die Steine sind glatt.", low: { energy: -1, food: -1 }, high: { energy: -2, food: -1 } },
+    { title: "Starker Böenwind", text: "Eine Böe trifft euch genau von der Seite.", low: { energy: -1, food: -1 }, high: { energy: -2, food: -1 } },
+    { title: "Schnee im Schatten", text: "Eine weiße Stelle blockiert den sonst trockenen Weg.", low: { energy: -1, food: -1 }, high: { energy: -2, food: -1 } }
+  ],
+  mittel: [
+    { title: "Steilhang ohne Halt", text: "Die nächste Passage verlangt alle Kräfte.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
+    { title: "Kuhherde am Felsband", text: "Die Herde steht genau auf dem schmalen Weg.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
+    { title: "Felsrutsch", text: "Lose Steine machen das Weiterkommen unberechenbar.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
+    { title: "Dichter Nebel", text: "Der Weg ist kaum noch zu erkennen.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
+    { title: "Schneefeld mit Spalten", text: "Jeder Schritt braucht Konzentration.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
+    { title: "Kalter Regenschauer", text: "Der Weg wird glatt und die Kleidung schwer.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
+    { title: "Geröllkante", text: "Unter den Füßen verschiebt sich der Boden.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
+    { title: "Abbruch der Route", text: "Der bekannte Weg endet überraschend.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } }
+  ],
+  schwer: [
+    { title: "Ausgesetzter Steilhang", text: "Der Anstieg ist steil, lang und ohne Ausweichmöglichkeit.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
+    { title: "Wütende Kuhherde", text: "Die Tiere sind nervös und versperren den Aufstieg.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
+    { title: "Einsturzstelle", text: "Der Pfad ist unterbrochen und muss vorsichtig umgangen werden.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
+    { title: "Weißer Nebel", text: "Ohne Sicht wird jede Entscheidung schwerer.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
+    { title: "Gletscherbruch", text: "Die Eisfläche fordert sichere Schritte.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
+    { title: "Blizzard", text: "Wind und Schnee greifen von allen Seiten an.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
+    { title: "Schmale Eisrinne", text: "Nur ein schmaler Weg führt weiter.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
+    { title: "Langer Höhenanstieg", text: "Die Luft wird dünner und jeder Schritt bleibt.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } }
+  ]
+};
 const TUTORIAL = [
   ["Sieben Gipfel", "Ihr reist als Team durch sieben Alpenländer. Vor dem Start wählt ihr Würfelgröße (D4, D6, ..., D20) und Würfelart (analog/digital). Während der Tour könnt ihr sie über das Zahnrad ändern."],
   ["Drei gemeinsame Werte", "Energie, Proviant und Moral werden von allen geteilt. Sinkt eines davon auf 0, endet die Tour sofort."],
   ["Unterwegs", "Auf den Rad-Etappen zwischen den Gipfeln geschehen verschiedene Ereignisse. Bei jedem Ereignis besprecht ihr die sichere oder die riskante Option. Bei einem analogen Würfel tragt ihr das Ergebnis ein, bei einem digitalen Würfel würfelt das Spiel für euch. Die Ereignisse beeinflussen eure Ressourcen."],
   ["Rollen und Joker", "Jede Person wählt eine Rolle. Passend zur Rolle führt die Person das Ereignis an und würfelt. Jede Rolle hat einen Joker, den ihr einmal pro Tour einsetzen könnt."],
-  ["Am Gipfel", "Ihr könnt den Gipfel besteigen oder umkehren. Eine Gipfelbesteigung ist riskant. Ihr solltet abwägen, ob ihr die Ressourcen aufbringen könnt. Pro Gipfel gibt es einen Versuch. Eine Umkehr schont die Ressourcen, aber ihr verpasst den Gipfel."]
+  ["Am Gipfel", "Jeder Gipfel hat eine feste Schwierigkeit und eine Anzahl von Ereignissen. Vor jedem Ereignis wird gewürfelt; der Wurf bestimmt die Energie- und Proviantkosten. Weiter zahlt diese Kosten, Umkehr kostet Moral. Direkt vor dem ersten Ereignis sind es −1 Moral, danach −3. Auf dem Gipfel ist Moral wieder auf Maximum."]
 ];
 const TITLES = ["Talstation", "Hüttenhocker", "Hüttenhocker", "Wanderlust", "Wanderlust", "Gipfelstürmer", "Gipfelstürmer", "Vollsieg"];
 const app = document.querySelector("#app");
@@ -65,12 +97,15 @@ let tutorialPointer = null;
 
 const clamp = value => Math.max(0, Math.min(CONFIG.maxValue, value));
 const rollDie = diceMax => 1 + Math.floor(Math.random() * diceMax);
-const summitThreshold = (chapter, diceMax = state.diceMax) => {
-  const successFaces = Math.ceil(CONFIG.chapters[chapter].successProbability * diceMax);
-  return Math.max(2, diceMax - successFaces + 1);
-};
 const riskSuccessFrom = (diceMax = state.diceMax) => Math.ceil(diceMax / 2) + 1;
 const riskOutcomeLabel = () => `1–${riskSuccessFrom() - 1} Pech · ${riskSuccessFrom()}–${state.diceMax} Glück`;
+const summitEventCount = chapter => {
+  const height = Number(CONFIG.chapters[chapter].height.replace(/\D/g, ""));
+  if (height < 3000) return 2;
+  if (height < 4200) return 3;
+  return 4;
+};
+const summitLowRollMax = diceMax => Math.ceil(diceMax / 2);
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[character]);
@@ -138,7 +173,8 @@ function newGame(participants) {
   state = {
     screen: "game", participants: participants.map(player => ({ ...player })), diceMax, diceMode, resources: { energy: CONFIG.startValue, food: CONFIG.startValue, morale: CONFIG.startValue },
     deck: shuffled(CARDS), chapter: 0, eventIndex: 0, phase: "event", currentCard: null,
-    result: null, rolling: false, awaitingPhysicalRoll: false, activeRollDiceMax: null, activeRiskSuccessFrom: null, rollInputError: "", pendingSummitRoll: null, pendingSummitDiceMax: null, pendingThreshold: null,
+    result: null, rolling: false, awaitingPhysicalRoll: false, activeRollDiceMax: null, activeRiskSuccessFrom: null, rollInputError: "",
+    summitEvents: [], summitEventIndex: 0, currentSummitEvent: null, summitRoll: null, summitRollDiceMax: null, summitCost: null, summitStarted: false,
     summits: 0, chaptersCompleted: 0, chapterOutcomes: [], resolved: false, leaderConfirmed: false,
     leaderIndex: -1, leadHistory: [], usedJokers: Object.fromEntries(ROLES.map(role => [role.id, false])), notice: ""
   };
@@ -235,31 +271,47 @@ function beginSummit() {
   state.awaitingPhysicalRoll = false;
   state.activeRollDiceMax = null;
   state.activeRiskSuccessFrom = null;
-  state.pendingSummitRoll = null;
-  state.pendingSummitDiceMax = null;
-  state.pendingThreshold = null;
+  state.summitEvents = shuffled(SUMMIT_EVENTS[CONFIG.chapters[state.chapter].difficulty]).slice(0, summitEventCount(state.chapter));
+  state.summitEventIndex = 0;
+  state.currentSummitEvent = null;
+  state.summitRoll = null;
+  state.summitRollDiceMax = null;
+  state.summitCost = null;
+  state.summitStarted = false;
   state.notice = "";
   prepareLeader("rope");
 }
 
-function startSummitRoll() {
+function resolveSummitRoll(roll, diceMax) {
+  const event = state.summitEvents[state.summitEventIndex];
+  const cost = roll <= summitLowRollMax(diceMax) ? event.low : event.high;
+  state.summitRoll = roll;
+  state.summitRollDiceMax = diceMax;
+  state.summitCost = { energy: cost.energy, food: cost.food };
+  state.currentSummitEvent = event;
+  state.summitStarted = true;
+  state.rolling = false;
+  state.awaitingPhysicalRoll = false;
+  state.activeRollDiceMax = null;
+  state.rollInputError = "";
+  render();
+}
+
+function startSummitEventRoll() {
   if (state.rolling || state.resolved || !state.leaderConfirmed) return;
+  state.currentSummitEvent = null;
+  state.summitRoll = null;
+  state.summitRollDiceMax = null;
+  state.summitCost = null;
   if (state.diceMode === "physical") {
     state.awaitingPhysicalRoll = true;
     state.activeRollDiceMax = state.diceMax;
     state.rollInputError = "";
-    state.pendingSummitRoll = null;
-    state.pendingSummitDiceMax = null;
-    state.result = null;
     render();
     return;
   }
   const rollDiceMax = state.diceMax;
-  const threshold = Math.max(2, summitThreshold(state.chapter, rollDiceMax) - (state.resources.energy >= 7 ? 1 : 0));
   state.rolling = true;
-  state.pendingSummitRoll = null;
-  state.pendingSummitDiceMax = null;
-  state.result = null;
   render();
   let ticks = 0;
   const die = setInterval(() => {
@@ -268,11 +320,7 @@ function startSummitRoll() {
     if (dieElement) dieElement.textContent = rollDie(rollDiceMax);
     if (ticks >= 10) {
       clearInterval(die);
-      state.pendingSummitRoll = rollDie(rollDiceMax);
-      state.pendingSummitDiceMax = rollDiceMax;
-      state.pendingThreshold = threshold;
-      state.rolling = false;
-      render();
+      resolveSummitRoll(rollDie(rollDiceMax), rollDiceMax);
     }
   }, 75);
 }
@@ -293,42 +341,59 @@ function submitPhysicalRoll() {
     finishEvent(outcome, roll);
     return;
   }
-  state.pendingSummitRoll = roll;
-  state.pendingSummitDiceMax = diceMax;
-  const energyBonus = state.resources.energy >= 7 ? 1 : 0;
-  state.pendingThreshold = Math.max(2, summitThreshold(state.chapter, diceMax) - energyBonus);
-  state.activeRollDiceMax = null;
+  resolveSummitRoll(roll, diceMax);
+}
+
+function continueSummitEvent() {
+  if (!state.currentSummitEvent || state.resolved) return;
+  changeResources(state.summitCost);
+  if (state.screen === "end") {
+    render();
+    return;
+  }
+  state.summitEventIndex++;
+  state.currentSummitEvent = null;
+  state.summitRoll = null;
+  state.summitRollDiceMax = null;
+  state.summitCost = null;
+  if (state.summitEventIndex >= summitEventCount(state.chapter)) {
+    completeSummit();
+    return;
+  }
   render();
 }
 
-function finalizeSummitRoll() {
-  if (state.pendingSummitRoll === null) return;
-  const roll = state.pendingSummitRoll;
-  const threshold = state.pendingThreshold;
+function completeSummit() {
   const hill = CONFIG.chapters[state.chapter];
-  const success = roll >= threshold;
-  if (success) state.summits++;
+  state.summits++;
   state.chaptersCompleted = state.chapter + 1;
-  state.chapterOutcomes[state.chapter] = success ? "success" : "failed";
-  if (!success) changeResources({ energy: -3, morale: -1 });
+  state.chapterOutcomes[state.chapter] = "success";
+  state.resources.morale = CONFIG.maxValue;
   state.result = {
-    roll,
-    copy: success ? `${roll} reicht für den Gipfel (Schwelle ${threshold}). ${hill.fact}` : `${roll} reicht nicht; Energie −3, Moral −1. Schwelle war ${threshold}. ${hill.fact}`,
+    roll: null,
+    copy: `Der Gipfel ist erreicht. Moral ist wieder auf Maximum. ${hill.fact}`,
     summit: true,
-    outcome: success ? "success" : "failed"
+    outcome: "success"
   };
-  state.pendingSummitRoll = null;
-  state.pendingSummitDiceMax = null;
-  state.pendingThreshold = null;
   state.resolved = true;
   render();
 }
 
 function retreatFromSummit() {
   if (!state.leaderConfirmed || state.resolved) return;
+  const moraleCost = state.summitStarted ? 3 : 1;
+  changeResources({ morale: -moraleCost });
+  if (state.screen === "end") {
+    render();
+    return;
+  }
   state.chaptersCompleted = state.chapter + 1;
   state.chapterOutcomes[state.chapter] = "retreated";
-  state.result = { roll: null, copy: `Ihr kehrt gemeinsam um. ${CONFIG.chapters[state.chapter].fact} Der Gipfel zählt nicht.`, summit: true, outcome: "retreated" };
+  state.currentSummitEvent = null;
+  state.summitRoll = null;
+  state.summitRollDiceMax = null;
+  state.summitCost = null;
+  state.result = { roll: null, copy: `Ihr kehrt gemeinsam um. Moral −${moraleCost}. ${CONFIG.chapters[state.chapter].fact} Der Gipfel zählt nicht.`, summit: true, outcome: "retreated" };
   state.resolved = true;
   render();
 }
@@ -358,7 +423,7 @@ function canUseJoker(roleId) {
   if (roleId === "morale") return state.resources.morale < CONFIG.maxValue;
   if (roleId === "mechanic") return state.phase === "event" && state.leaderConfirmed && !state.resolved && !state.rolling && !state.awaitingPhysicalRoll;
   if (roleId === "navigator") return state.phase === "event" && !state.leaderConfirmed && !state.resolved && state.deck.length > 0;
-  if (roleId === "rope") return state.phase === "summit" && state.pendingSummitRoll !== null;
+  if (roleId === "rope") return state.phase === "summit" && state.currentSummitEvent !== null && !state.resolved;
   return false;
 }
 
@@ -380,7 +445,7 @@ function useJoker(roleId) {
     render();
   } else if (roleId === "rope") {
     state.notice = `${owner.name} nutzt den Seilführer-Joker. Noch einmal würfeln.`;
-    startSummitRoll();
+    startSummitEventRoll();
   }
 }
 
@@ -415,10 +480,11 @@ function renderLeaderPrompt() {
 
 function renderGameScene(mode) {
   const hill = CONFIG.chapters[state.chapter];
-  const eventStep = mode === "ride" ? state.eventIndex + 1 : CONFIG.cardsPerChapter;
+  const eventStep = mode === "ride" ? state.eventIndex + 1 : state.summitEventIndex + 1;
+  const eventTotal = mode === "ride" ? CONFIG.cardsPerChapter : summitEventCount(state.chapter);
   const label = mode === "ride"
     ? `RAD-ETAPPE · ${hill.country.toUpperCase()} · ETAPPE ${eventStep}/${CONFIG.cardsPerChapter}`
-    : `BERGBESTEIGUNG · ${hill.country.toUpperCase()} · ETAPPE ${eventStep}/${CONFIG.cardsPerChapter}`;
+    : `BERGBESTEIGUNG · ${hill.country.toUpperCase()} · ETAPPE ${eventStep}/${eventTotal}`;
   return renderHeroScene(label);
 }
 
@@ -440,11 +506,17 @@ function renderEvent() {
 function renderSummit() {
   const hill = CONFIG.chapters[state.chapter];
   const leader = state.participants[state.leaderIndex];
-  const activeDiceMax = state.activeRollDiceMax ?? state.pendingSummitDiceMax ?? state.diceMax;
+  const activeDiceMax = state.activeRollDiceMax ?? state.diceMax;
+  const eventCount = summitEventCount(state.chapter);
   let actions;
   if (state.awaitingPhysicalRoll) actions = `<section class="event-card result-box roll-entry"><p class="result-copy">Würfelt mit eurem Würfel und tragt das Ergebnis ein (1–${activeDiceMax}).</p><label for="physical-roll">Gewürfelte Augenzahl</label><input id="physical-roll" type="number" min="1" max="${activeDiceMax}" step="1" inputmode="numeric"><button class="button" data-action="submit-physical-roll">Ergebnis bestätigen</button>${state.rollInputError ? `<p class="setup-error" role="alert">${escapeHtml(state.rollInputError)}</p>` : ""}</section>`;
   else if (state.rolling) actions = `<section class="event-card result-box"><div id="die" class="die rolling">⚄</div><p class="result-copy">Der Würfel rollt …</p></section>`;
-  else if (state.pendingSummitRoll !== null) actions = `<section class="event-card result-box"><div class="die">${state.pendingSummitRoll}</div><p class="result-copy">Schwelle: ${state.pendingThreshold}. Eine 1 scheitert immer.</p><div class="game-actions">${canUseJoker("rope") ? `<button class="button secondary" data-action="use-joker" data-value="rope">Seilführer-Joker einsetzen</button>` : ""}<button class="button" data-action="accept-summit-roll">Weiter</button></div></section>`;
+  else if (state.currentSummitEvent) {
+    const cost = state.summitCost;
+    const lowRollMax = summitLowRollMax(state.summitRollDiceMax);
+    const costLabel = state.summitRoll <= lowRollMax ? "Niedrige Kosten" : "Hohe Kosten";
+    actions = `<section class="event-card result-box"><div class="die">${state.summitRoll}</div><h2>${escapeHtml(state.currentSummitEvent.title)}</h2><p>${escapeHtml(state.currentSummitEvent.text)}</p><p class="result-copy">${costLabel}: Energie −${Math.abs(cost.energy)}, Proviant −${Math.abs(cost.food)}.</p><div class="game-actions">${canUseJoker("rope") ? `<button class="button secondary" data-action="use-joker" data-value="rope">Seilführer-Joker einsetzen</button>` : ""}<button class="button" data-action="continue-summit-event">Weiter</button><button class="button secondary" data-action="retreat">Umkehren</button></div></section>`;
+  }
   else if (state.result) {
     const summitResults = {
       success: { label: "Gipfel geschafft!", symbol: "✓" },
@@ -454,8 +526,9 @@ function renderSummit() {
     const summitResult = summitResults[state.result.outcome];
     actions = `<section class="event-card result-box summit-result ${state.result.outcome}" aria-label="${summitResult.label}"><span class="summit-result-label">${summitResult.label}</span><div class="die">${state.result.roll ?? summitResult.symbol}</div><p class="result-copy">${state.result.copy}</p></section><button class="button" data-action="continue">${state.chapter === 6 ? "Auswertung ansehen" : "Nächste Etappe"}</button>`;
   }
-  else actions = `<p class="summit-note">${state.resources.energy >= 7 ? "Energiebonus aktiv: Schwelle −1." : "Mit Energie ab 7 sinkt die Gipfelschwelle um 1."} Bei 1 scheitert jeder Wurf.</p><div class="game-actions"><button class="button" data-action="climb">${state.diceMode === "physical" ? "Besteigen · selbst würfeln" : "Besteigen · würfeln"}</button><button class="button secondary" data-action="retreat">Umkehren</button></div>`;
-  return `<section class="summit-card">${renderGameScene("climb")}<span class="eyebrow">Mit ${escapeHtml(leader.name)} am Seil</span><h2>${hill.name}</h2><p>${hill.height} · ${hill.country} · 🎲 ≥ ${summitThreshold(state.chapter, activeDiceMax)}</p><p>${hill.scene}</p></section><p class="leader-strip">${roleFor(state.leadRole).name} · ${escapeHtml(leader.name)} hält das Handy</p>${state.notice ? `<p class="notice">${escapeHtml(state.notice)}</p>` : ""}${actions}${!state.result && !state.rolling && !state.awaitingPhysicalRoll && state.pendingSummitRoll === null ? `<button class="button text" data-action="jokers">Joker ansehen</button>` : ""}`;
+  else if (state.summitStarted) actions = `<p class="summit-note">Ereignis ${state.summitEventIndex + 1} von ${eventCount}. Vor dem nächsten Ereignis wird gewürfelt.</p><div class="game-actions"><button class="button" data-action="climb">${state.diceMode === "physical" ? "Nächstes Ereignis · selbst würfeln" : "Nächstes Ereignis · würfeln"}</button><button class="button secondary" data-action="retreat">Umkehren</button></div>`;
+  else actions = `<p class="summit-note">Direkte Umkehr vor dem ersten Ereignis kostet Moral −1.</p><div class="game-actions"><button class="button" data-action="climb">Besteigen</button><button class="button secondary" data-action="retreat">Umkehren</button></div>`;
+  return `<section class="summit-card">${renderGameScene("climb")}<span class="eyebrow">Mit ${escapeHtml(leader.name)} am Seil</span><h2>${hill.name}</h2><p>${hill.height} · ${hill.country} · ${hill.difficulty} · ${eventCount} Ereignisse</p><p>${hill.scene}</p></section><p class="leader-strip">${roleFor(state.leadRole).name} · ${escapeHtml(leader.name)} hält das Handy</p>${state.notice ? `<p class="notice">${escapeHtml(state.notice)}</p>` : ""}${actions}${!state.result && !state.rolling && !state.awaitingPhysicalRoll && !state.currentSummitEvent ? `<button class="button text" data-action="jokers">Joker ansehen</button>` : ""}`;
 }
 
 function renderGame() {
@@ -503,7 +576,7 @@ function canUseJoker(roleId) {
   if (roleId === "morale") return state.resources.morale < CONFIG.maxValue;
   if (roleId === "mechanic") return state.phase === "event" && state.leaderConfirmed && !state.resolved && !state.rolling;
   if (roleId === "navigator") return state.phase === "event" && !state.leaderConfirmed && !state.resolved && state.deck.length > 0;
-  if (roleId === "rope") return state.phase === "summit" && state.pendingSummitRoll !== null;
+  if (roleId === "rope") return state.phase === "summit" && state.currentSummitEvent !== null && !state.resolved;
   return false;
 }
 
@@ -634,9 +707,9 @@ app.addEventListener("click", event => {
   else if (action === "safe") { applyCard(true); return; }
   else if (action === "risk") { applyCard(false); return; }
   else if (action === "submit-physical-roll") { submitPhysicalRoll(); return; }
-  else if (action === "climb") { startSummitRoll(); return; }
+  else if (action === "climb") { startSummitEventRoll(); return; }
   else if (action === "retreat") { retreatFromSummit(); return; }
-  else if (action === "accept-summit-roll") { finalizeSummitRoll(); return; }
+  else if (action === "continue-summit-event") { continueSummitEvent(); return; }
   else if (action === "use-joker") { useJoker(button.dataset.value); return; }
   else if (action === "jokers") modal = { type: "jokers" };
   else if (action === "leader-summary") modal = { type: "leaders" };

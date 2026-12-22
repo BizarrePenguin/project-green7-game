@@ -9,31 +9,33 @@ const vollständigesTeam = [
   { name: "Erik", role: "navigator" }
 ];
 
-async function alleGipfelErreichen(spiel) {
-  for (let kapitel = 0; kapitel < 7; kapitel++) {
+test("summit profiles show difficulty and event count", async ({ page }) => {
+  const spiel = new Spiel(page);
+  await spiel.öffnen();
+  await spiel.neuesSpiel(vollständigesTeam, 6, "physical");
+
+  const profiles = [
+    "mittel · 3 Ereignisse",
+    "schwer · 4 Ereignisse",
+    "schwer · 4 Ereignisse",
+    "leicht · 2 Ereignisse",
+    "leicht · 2 Ereignisse",
+    "mittel · 3 Ereignisse",
+    "leicht · 2 Ereignisse"
+  ];
+  for (let kapitel = 0; kapitel < profiles.length; kapitel++) {
     for (let ereignis = 0; ereignis < 3; ereignis++) {
       await spiel.führungÜbernehmen();
       await spiel.riskanteEntscheidung(6);
       await spiel.weiter();
     }
-
     await spiel.führungÜbernehmen();
-    await spiel.gipfelBesteigen(6);
+    await expect(page.locator(".summit-card")).toContainText(profiles[kapitel]);
+    await page.getByRole("button", { name: "Umkehren" }).click();
     await spiel.gipfelWeiter();
   }
-}
-
-// Eine Tour kann mit allen sieben Gipfeln abgeschlossen werden
-test("complete all summits", async ({ page }) => {
-  const spiel = new Spiel(page);
-  await spiel.öffnen();
-  await spiel.neuesSpiel(vollständigesTeam, 6, "physical");
-
-  await alleGipfelErreichen(spiel);
 
   await expect(page.locator(".end-screen")).toBeVisible();
-  await expect(page.locator(".end-stat").filter({ hasText: "Erreichte Gipfel" }).locator("strong")).toHaveText("7 / 7");
-  await expect(page.locator(".end-stat").filter({ hasText: "Etappen geschafft" }).locator("strong")).toHaveText("7 / 7");
 });
 
 // Bei ausgewählten Gipfeln kann umgekehrt und die Tour fortgesetzt werden
@@ -50,20 +52,20 @@ test("avoid some summits", async ({ page }) => {
     }
 
     await spiel.führungÜbernehmen();
-    if ([1, 4].includes(kapitel)) {
+    if ([1, 2, 4, 5].includes(kapitel)) {
       await page.getByRole("button", { name: "Umkehren" }).click();
     } else {
-      await spiel.gipfelBesteigen(6);
+      await spiel.gipfelBesteigen(1);
     }
     await spiel.gipfelWeiter();
   }
 
   await expect(page.locator(".end-screen")).toBeVisible();
-  await expect(page.locator(".end-stat").filter({ hasText: "Erreichte Gipfel" }).locator("strong")).toHaveText("5 / 7");
+  await expect(page.locator(".end-stat").filter({ hasText: "Erreichte Gipfel" }).locator("strong")).toHaveText("3 / 7");
   await expect(page.locator(".end-stat").filter({ hasText: "Etappen geschafft" }).locator("strong")).toHaveText("7 / 7");
 });
 
-test("summit results show success, failure and retreat distinctly", async ({ page }) => {
+test("summit results show success and retreat distinctly", async ({ page }) => {
   const spiel = new Spiel(page);
   await spiel.öffnen();
   await spiel.neuesSpiel(vollständigesTeam, 6, "physical");
@@ -74,18 +76,13 @@ test("summit results show success, failure and retreat distinctly", async ({ pag
     await spiel.weiter();
   }
   await spiel.führungÜbernehmen();
-  await spiel.gipfelBesteigen(6);
-  await expect(page.locator(".summit-result.success")).toContainText("Gipfel geschafft!");
-
-  await spiel.gipfelWeiter();
-  for (let ereignis = 0; ereignis < 3; ereignis++) {
-    await spiel.führungÜbernehmen();
-    await spiel.riskanteEntscheidung(6);
-    await spiel.weiter();
-  }
-  await spiel.führungÜbernehmen();
   await spiel.gipfelBesteigen(1);
-  await expect(page.locator(".summit-result.failed")).toContainText("Gipfel nicht geschafft");
+  await expect(page.locator(".summit-result.success")).toContainText("Gipfel geschafft!");
+  await expect.poll(() => spiel.ressourcen()).toEqual({
+    energie: 3,
+    proviant: 4,
+    moral: 9
+  });
 
   await spiel.gipfelWeiter();
   for (let ereignis = 0; ereignis < 3; ereignis++) {
@@ -96,6 +93,82 @@ test("summit results show success, failure and retreat distinctly", async ({ pag
   await spiel.führungÜbernehmen();
   await page.getByRole("button", { name: "Umkehren" }).click();
   await expect(page.locator(".summit-result.retreated")).toContainText("Umgekehrt");
+});
+
+test("summit events use low and high costs from a single die", async ({ page }) => {
+  const spiel = new Spiel(page);
+  await spiel.öffnen();
+  await spiel.neuesSpiel(vollständigesTeam, 6, "physical");
+
+  for (let ereignis = 0; ereignis < 3; ereignis++) {
+    await spiel.führungÜbernehmen();
+    await spiel.riskanteEntscheidung(6);
+    await spiel.weiter();
+  }
+  await spiel.führungÜbernehmen();
+  await expect(page.locator(".summit-card")).toContainText("mittel · 3 Ereignisse");
+
+  await page.getByRole("button", { name: /Besteigen/ }).click();
+  await page.locator("#physical-roll").fill("3");
+  await page.getByRole("button", { name: "Ergebnis bestätigen" }).click();
+  await expect(page.locator(".result-copy")).toContainText("Niedrige Kosten: Energie −2, Proviant −1.");
+
+  await page.getByRole("button", { name: "Weiter", exact: true }).click();
+  await expect.poll(() => spiel.ressourcen()).toEqual({
+    energie: 7,
+    proviant: 6,
+    moral: 9
+  });
+
+  await page.locator('[data-action="climb"]').click();
+  await page.locator("#physical-roll").fill("4");
+  await page.getByRole("button", { name: "Ergebnis bestätigen" }).click();
+  await expect(page.locator(".result-copy")).toContainText("Hohe Kosten: Energie −3, Proviant −2.");
+});
+
+test("retreat after starting a summit costs three morale", async ({ page }) => {
+  const spiel = new Spiel(page);
+  await spiel.öffnen();
+  await spiel.neuesSpiel(vollständigesTeam, 6, "physical");
+
+  for (let ereignis = 0; ereignis < 3; ereignis++) {
+    await spiel.führungÜbernehmen();
+    await spiel.riskanteEntscheidung(6);
+    await spiel.weiter();
+  }
+  await spiel.führungÜbernehmen();
+  await page.getByRole("button", { name: /Besteigen/ }).click();
+  await page.locator("#physical-roll").fill("6");
+  await page.getByRole("button", { name: "Ergebnis bestätigen" }).click();
+  await page.getByRole("button", { name: "Umkehren" }).click();
+
+  await expect(page.locator(".summit-result.retreated")).toContainText("Moral −3");
+  await expect.poll(() => spiel.ressourcen()).toEqual({
+    energie: 9,
+    proviant: 7,
+    moral: 6
+  });
+});
+
+test("direct retreat before the first event costs one morale", async ({ page }) => {
+  const spiel = new Spiel(page);
+  await spiel.öffnen();
+  await spiel.neuesSpiel(vollständigesTeam, 6, "physical");
+
+  for (let ereignis = 0; ereignis < 3; ereignis++) {
+    await spiel.führungÜbernehmen();
+    await spiel.riskanteEntscheidung(6);
+    await spiel.weiter();
+  }
+  await spiel.führungÜbernehmen();
+  await page.getByRole("button", { name: "Umkehren" }).click();
+
+  await expect(page.locator(".summit-result.retreated")).toContainText("Moral −1");
+  await expect.poll(() => spiel.ressourcen()).toEqual({
+    energie: 9,
+    proviant: 7,
+    moral: 8
+  });
 });
 
 // Die Tour endet vorzeitig, wenn die Energie aufgebraucht ist
@@ -126,6 +199,6 @@ test("early finish", async ({ page }) => {
   }
 
   await expect(page.locator(".end-screen")).toBeVisible();
-  await expect(page.getByText("Energie ist aufgebraucht.")).toBeVisible();
+  await expect(page.getByText("Moral ist aufgebraucht.")).toBeVisible();
   await expect(page.locator(".end-stat").filter({ hasText: "Erreichte Gipfel" }).locator("strong")).toHaveText("0 / 7");
 });

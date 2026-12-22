@@ -12,9 +12,9 @@ Play on [GitHub Pages](https://bizarrepenguin.github.io/project-green7-game/). T
 
 At the start, each person enters a name and chooses a unique role. Scenarios have a matching lead role; when that role is not in the group, the group picks who takes the phone. The group discusses choices together while the named lead handles the current screen.
 
-Each chapter has three random cycling events followed by a summit. Events offer a safer fixed outcome or a riskier die roll. At the summit, the group can attempt the climb or turn back. Energy, supplies, and morale are shared across the team; if any value reaches zero, the tour ends.
+Each chapter has three random cycling events followed by a summit. Cycling events offer a safer fixed outcome or a riskier die roll. At the summit, the group faces 2 to 4 random events. A die roll chooses a lower or higher cost for each event; the team then pays energy and supplies to continue or loses morale by turning back. A direct retreat before the first event costs 1 morale, while a retreat after the climb has started costs 3. Reaching the summit restores morale to its maximum. Energy and supplies can only be gained on cycling stages. If any shared value reaches zero, the tour ends.
 
-Before starting, choose the die's maximum face value (an integer from 4 to 100) and whether the game rolls digitally or you use a physical die and enter its result. The default is a six-sided digital die. Risk and summit thresholds scale with the chosen size. The settings icon during a game lets you change these options; changes take effect on the next roll.
+Before starting, choose the die's maximum face value (an integer from 4 to 100) and whether the game rolls digitally or you use a physical die and enter its result. The default is a six-sided digital die. Cycling risk and summit cost bands scale with the chosen size. The settings icon during a game lets you change these options; changes take effect on the next roll.
 
 Each role has one Joker per game:
 
