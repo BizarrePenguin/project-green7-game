@@ -63,6 +63,41 @@ test("avoid some summits", async ({ page }) => {
   await expect(page.locator(".end-stat").filter({ hasText: "Etappen geschafft" }).locator("strong")).toHaveText("7 / 7");
 });
 
+test("summit results show success, failure and retreat distinctly", async ({ page }) => {
+  const spiel = new Spiel(page);
+  await spiel.öffnen();
+  await spiel.neuesSpiel(vollständigesTeam, 6, "physical");
+
+  for (let ereignis = 0; ereignis < 3; ereignis++) {
+    await spiel.führungÜbernehmen();
+    await spiel.riskanteEntscheidung(6);
+    await spiel.weiter();
+  }
+  await spiel.führungÜbernehmen();
+  await spiel.gipfelAngreifen(6);
+  await expect(page.locator(".summit-result.success")).toContainText("Gipfel geschafft!");
+
+  await spiel.gipfelWeiter();
+  for (let ereignis = 0; ereignis < 3; ereignis++) {
+    await spiel.führungÜbernehmen();
+    await spiel.riskanteEntscheidung(6);
+    await spiel.weiter();
+  }
+  await spiel.führungÜbernehmen();
+  await spiel.gipfelAngreifen(1);
+  await expect(page.locator(".summit-result.failed")).toContainText("Gipfel nicht geschafft");
+
+  await spiel.gipfelWeiter();
+  for (let ereignis = 0; ereignis < 3; ereignis++) {
+    await spiel.führungÜbernehmen();
+    await spiel.riskanteEntscheidung(6);
+    await spiel.weiter();
+  }
+  await spiel.führungÜbernehmen();
+  await page.getByRole("button", { name: "Umkehren" }).click();
+  await expect(page.locator(".summit-result.retreated")).toContainText("Umgekehrt");
+});
+
 // Die Tour endet vorzeitig, wenn die Energie aufgebraucht ist
 test("early finish", async ({ page }) => {
   const spiel = new Spiel(page);

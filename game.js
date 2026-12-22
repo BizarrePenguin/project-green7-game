@@ -311,7 +311,12 @@ function finalizeSummitRoll() {
   state.chaptersCompleted = state.chapter + 1;
   state.chapterOutcomes[state.chapter] = success ? "success" : "failed";
   if (!success) changeResources({ energy: -3, morale: -1 });
-  state.result = { roll, copy: success ? `Geschafft! ${roll} reicht für den Gipfel (Schwelle ${threshold}). ${hill.fact}` : `${roll} reicht nicht; Energie −3, Moral −1. Schwelle war ${threshold}. ${hill.fact}`, summit: true };
+  state.result = {
+    roll,
+    copy: success ? `${roll} reicht für den Gipfel (Schwelle ${threshold}). ${hill.fact}` : `${roll} reicht nicht; Energie −3, Moral −1. Schwelle war ${threshold}. ${hill.fact}`,
+    summit: true,
+    outcome: success ? "success" : "failed"
+  };
   state.pendingSummitRoll = null;
   state.pendingSummitDiceMax = null;
   state.pendingThreshold = null;
@@ -323,7 +328,7 @@ function retreatFromSummit() {
   if (!state.leaderConfirmed || state.resolved) return;
   state.chaptersCompleted = state.chapter + 1;
   state.chapterOutcomes[state.chapter] = "retreated";
-  state.result = { roll: null, copy: `Ihr kehrt gemeinsam um. ${CONFIG.chapters[state.chapter].fact} Der Gipfel zählt nicht.` };
+  state.result = { roll: null, copy: `Ihr kehrt gemeinsam um. ${CONFIG.chapters[state.chapter].fact} Der Gipfel zählt nicht.`, summit: true, outcome: "retreated" };
   state.resolved = true;
   render();
 }
@@ -439,8 +444,16 @@ function renderSummit() {
   let actions;
   if (state.awaitingPhysicalRoll) actions = `<section class="event-card result-box roll-entry"><p class="result-copy">Würfelt mit eurem Würfel und tragt das Ergebnis ein (1–${activeDiceMax}).</p><label for="physical-roll">Gewürfelte Augenzahl</label><input id="physical-roll" type="number" min="1" max="${activeDiceMax}" step="1" inputmode="numeric"><button class="button" data-action="submit-physical-roll">Ergebnis bestätigen</button>${state.rollInputError ? `<p class="setup-error" role="alert">${escapeHtml(state.rollInputError)}</p>` : ""}</section>`;
   else if (state.rolling) actions = `<section class="event-card result-box"><div id="die" class="die rolling">⚄</div><p class="result-copy">Der Würfel rollt …</p></section>`;
-  else if (state.pendingSummitRoll !== null) actions = `<section class="event-card result-box"><div class="die">${state.pendingSummitRoll}</div><p class="result-copy">Schwelle: ${state.pendingThreshold}. Eine 1 scheitert immer.</p><div class="game-actions">${canUseJoker("rope") ? `<button class="button secondary" data-action="use-joker" data-value="rope">Seilführer-Joker einsetzen</button>` : ""}<button class="button" data-action="accept-summit-roll">Wurf gelten lassen</button></div></section>`;
-  else if (state.result) actions = `<section class="event-card result-box"><div class="die">${state.result.roll ?? "↶"}</div><p class="result-copy">${state.result.copy}</p></section><button class="button" data-action="continue">${state.chapter === 6 ? "Auswertung ansehen" : "Nächste Etappe"}</button>`;
+  else if (state.pendingSummitRoll !== null) actions = `<section class="event-card result-box"><div class="die">${state.pendingSummitRoll}</div><p class="result-copy">Schwelle: ${state.pendingThreshold}. Eine 1 scheitert immer.</p><div class="game-actions">${canUseJoker("rope") ? `<button class="button secondary" data-action="use-joker" data-value="rope">Seilführer-Joker einsetzen</button>` : ""}<button class="button" data-action="accept-summit-roll">Weiter</button></div></section>`;
+  else if (state.result) {
+    const summitResults = {
+      success: { label: "Gipfel geschafft!", symbol: "✓" },
+      failed: { label: "Gipfel nicht geschafft", symbol: "×" },
+      retreated: { label: "Umgekehrt", symbol: "↶" }
+    };
+    const summitResult = summitResults[state.result.outcome];
+    actions = `<section class="event-card result-box summit-result ${state.result.outcome}" aria-label="${summitResult.label}"><span class="summit-result-label">${summitResult.label}</span><div class="die">${state.result.roll ?? summitResult.symbol}</div><p class="result-copy">${state.result.copy}</p></section><button class="button" data-action="continue">${state.chapter === 6 ? "Auswertung ansehen" : "Nächste Etappe"}</button>`;
+  }
   else actions = `<p class="summit-note">${state.resources.energy >= 7 ? "Energiebonus aktiv: Schwelle −1." : "Mit Energie ab 7 sinkt die Gipfelschwelle um 1."} Bei 1 scheitert jeder Wurf.</p><div class="game-actions"><button class="button" data-action="attack">${state.diceMode === "physical" ? "Angreifen · selbst würfeln" : "Angreifen · würfeln"}</button><button class="button secondary" data-action="retreat">Umkehren</button></div>`;
   return `<section class="summit-card">${renderGameScene("climb")}<span class="eyebrow">Mit ${escapeHtml(leader.name)} am Seil</span><h2>${hill.name}</h2><p>${hill.height} · ${hill.country} · 🎲 ≥ ${summitThreshold(state.chapter, activeDiceMax)}</p><p>${hill.scene}</p></section><p class="leader-strip">${roleFor(state.leadRole).name} · ${escapeHtml(leader.name)} hält das Handy</p>${state.notice ? `<p class="notice">${escapeHtml(state.notice)}</p>` : ""}${actions}${!state.result && !state.rolling && !state.awaitingPhysicalRoll && state.pendingSummitRoll === null ? `<button class="button text" data-action="jokers">Joker ansehen</button>` : ""}`;
 }

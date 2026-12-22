@@ -147,6 +147,12 @@ h1 { font-weight: 900; text-transform: uppercase; color: var(--deep-pine); }
 .choice span { display: block; margin-top: 3px; font-size: 9px; color: var(--muted); }
 .choice.risky { background: #f4d28a; }
 .result-box { padding: 9px; background: #d3e2ac; border: 2px solid var(--ink); text-align: center; }
+.summit-result-label { display: inline-block; padding: 4px 8px; border: 2px solid var(--ink); background: var(--sun); color: var(--deep-pine); font-size: 11px; font-weight: 900; text-transform: uppercase; }
+.summit-result.success { background: #d3e2ac; }
+.summit-result.failed { background: #efb4a7; }
+.summit-result.retreated { background: #c9d7d1; }
+.summit-result.failed .summit-result-label { background: var(--coral); color: var(--white); }
+.summit-result.retreated .summit-result-label { background: #c9d7d1; }
 .die { font-size: 40px; line-height: 1; font-weight: 900; color: var(--deep-pine); }
 .die.rolling { animation: tumble .18s steps(2, end) infinite; }
 @keyframes tumble { 50% { transform: translateY(-3px) rotate(8deg); } }
