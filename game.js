@@ -50,11 +50,11 @@ const CARDS = [
   { title: "Gipfelstau", text: "Kurz vor dem Gipfel wird es eng. Auch hier gibt es offenbar Stoßzeiten.", leadRole: "rope", safe: { label: "Warten und durchatmen", effects: { energy: 1 }, text: "Energie +1" }, risk: { good: { effects: { morale: 2 }, text: "Moral +2" }, bad: { effects: { morale: -2 }, text: "Moral −2" } } }
 ];
 const TUTORIAL = [
-  ["Sieben Gipfel", "Ihr reist als Team durch sieben Alpenländer. Vor dem Start wählt ihr Würfelgröße und Würfelart; während der Tour könnt ihr sie über das Zahnrad ändern."],
-  ["Drei gemeinsame Werte", "Energie, Proviant und Moral gehören allen. Sinkt einer davon auf 0, endet die Tour sofort."],
-  ["Unterwegs", "Bei jedem Ereignis besprecht ihr die sichere oder riskante Option. Bei einem analogen Würfel tragt ihr das Ergebnis ein; digital würfelt das Spiel für euch."],
-  ["Am Gipfel", "Ihr könnt angreifen oder kostenlos umkehren. Pro Gipfel gibt es einen Versuch. Energie ab 7 senkt die Schwelle um 1; eine 1 scheitert immer."],
-  ["Rollen und Joker", "Jede Person wählt eine eigene Rolle. Die passende Rolle übernimmt ein Szenario; fehlt sie, bestimmt ihr die führende Person. Jeder Joker wirkt einmal pro Spiel."]
+  ["Sieben Gipfel", "Ihr reist als Team durch sieben Alpenländer. Vor dem Start wählt ihr Würfelgröße (D4, D6, ..., D20) und Würfelart (analog/digital). Während der Tour könnt ihr sie über das Zahnrad ändern."],
+  ["Drei gemeinsame Werte", "Energie, Proviant und Moral werden von allen geteilt. Sinkt eines davon auf 0, endet die Tour sofort."],
+  ["Unterwegs", "Auf den Rad-Etappen zwischen den Gipfeln geschehen verschiedene Ereignisse. Bei jedem Ereignis besprecht ihr die sichere oder die riskante Option. Bei einem analogen Würfel tragt ihr das Ergebnis ein, bei einem digitalen Würfel würfelt das Spiel für euch. Die Ereignisse beeinflussen eure Ressourcen."],
+  ["Rollen und Joker", "Jede Person wählt eine Rolle. Passend zur Rolle führt die Person das Ereignis an und würfelt. Jede Rolle hat einen Joker, den ihr einmal pro Tour einsetzen könnt."],
+  ["Am Gipfel", "Ihr könnt den Gipfel besteigen oder umkehren. Eine Gipfelbesteigung ist riskant. Ihr solltet abwägen, ob ihr die Ressourcen aufbringen könnt. Pro Gipfel gibt es einen Versuch. Eine Umkehr schont die Ressourcen, aber ihr verpasst den Gipfel."]
 ];
 const TITLES = ["Talstation", "Hüttenhocker", "Hüttenhocker", "Wanderlust", "Wanderlust", "Gipfelstürmer", "Gipfelstürmer", "Vollsieg"];
 const app = document.querySelector("#app");
