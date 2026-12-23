@@ -66,6 +66,19 @@ h1, h2, h3, p { margin: 0; }
 @keyframes hero-blink { 50% { opacity: 0; } }
 @keyframes hero-flag-a { 50% { opacity: 0; } }
 @keyframes hero-flag-b { 0% { opacity: 0; } 50% { opacity: 1; } 100% { opacity: 0; } }
+.climb-art .c-layer { position: absolute; top: 0; left: 50%; max-width: none; width: calc(var(--u) * 480); height: calc(var(--u) * 90);
+  transform: translateX(-50%); pointer-events: none; }
+.climb-art .c-far-track { top: calc(var(--u) * 10); width: calc(var(--u) * 1800); height: calc(var(--u) * 112.5);
+  display: flex; will-change: transform; animation: climb-slide-track 64s linear infinite; }
+.climb-art .c-far-track img { flex: 0 0 33.333333%; width: 33.333333%; height: 100%; max-width: none; object-fit: fill; }
+.climb-art .c-rocks, .climb-art .c-snow { height: calc(var(--u) * 150); }
+.climb-art .c-rocks { z-index: 4; }
+.climb-art .c-slope { z-index: 3; }
+.climb-art .c-climber { z-index: 5; animation: climb-climber-a .8s steps(1) infinite; }
+.climb-art .c-climber-b { opacity: 0; animation-name: climb-climber-b; }
+@keyframes climb-slide-track { from { transform: translateX(-50%); } to { transform: translateX(calc(-50% - 33.333333%)); } }
+@keyframes climb-climber-a { 50% { opacity: 0; } }
+@keyframes climb-climber-b { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
 .hero-label { position: absolute; bottom: 9px; left: 9px; padding: 6px 8px; background: var(--sun); color: var(--ink); border: 3px solid var(--ink); font-size: 9px; letter-spacing: .06em; font-weight: 900; }
 .title-card { padding: 10px 12px; border: 3px solid var(--ink); background: var(--panel); box-shadow: var(--pixel-shadow); }
 .eyebrow { color: var(--coral); font-weight: 900; font-size: 10px; text-transform: uppercase; letter-spacing: .12em; }

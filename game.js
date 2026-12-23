@@ -580,7 +580,11 @@ function renderGameScene(mode) {
   const label = mode === "ride"
     ? `${UI_TEXTS.leader.rideLabel} · ${hill.country.toUpperCase()} · ${UI_TEXTS.leader.stage} ${eventStep}/${CONFIG.cardsPerChapter}`
     : `${UI_TEXTS.leader.climbLabel} · ${hill.country.toUpperCase()} · ${UI_TEXTS.leader.stage} ${eventStep}/${eventTotal}`;
-  return renderHeroScene(label);
+  return mode === "climb" ? renderClimbScene(label) : renderHeroScene(label);
+}
+
+function renderClimbScene(label) {
+  return `<div class="hero-art climb-art" aria-label="${escapeHtml(label)}"><div class="c-layer c-far-track" aria-hidden="true"><img src="assets/climb/climb-far.svg" alt=""><img src="assets/climb/climb-far.svg" alt=""><img src="assets/climb/climb-far.svg" alt=""></div><img class="c-layer c-rocks" src="assets/climb/climb-rocks.svg" alt=""><img class="c-layer c-snow" src="assets/climb/climb-snow.svg" alt=""><img class="c-layer c-slope" src="assets/climb/climb-slope.svg" alt=""><img class="c-layer c-climber" src="assets/climb/climbers-a.svg" alt=""><img class="c-layer c-climber c-climber-b" src="assets/climb/climbers-b.svg" alt=""><span class="hero-label">${escapeHtml(label)}</span></div>`;
 }
 
 function renderHeroScene(label) {
