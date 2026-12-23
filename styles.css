@@ -76,6 +76,7 @@ h1, h2, h3, p { margin: 0; }
 .climb-art .c-slope { z-index: 3; }
 .climb-art .c-climber { z-index: 5; animation: climb-climber-a .8s steps(1) infinite; }
 .climb-art .c-climber-b { opacity: 0; animation-name: climb-climber-b; }
+.climb-art .hero-label { z-index: 6; }
 @keyframes climb-slide-track { from { transform: translateX(-50%); } to { transform: translateX(calc(-50% - 33.333333%)); } }
 @keyframes climb-climber-a { 50% { opacity: 0; } }
 @keyframes climb-climber-b { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
