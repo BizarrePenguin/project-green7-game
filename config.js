@@ -167,7 +167,8 @@ const UI_TEXTS = {
     goodLuck: "Glück",
     withLeader: "Mit",
     onTheRoad: "unterwegs",
-    holdsPhone: "führt an und würfelt",
+    roleNeeded: role => `Ein ${role.name} wird hier gebraucht`,
+    holdsPhone: participant => `${participant.name} führt als ${roleFor(participant.role).name} das Event an und würfelt...`,
     jokers: "Joker ansehen",
     continue: "Weiter"
   },
