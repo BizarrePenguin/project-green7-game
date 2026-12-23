@@ -212,4 +212,10 @@ test("early finish", async ({ page }) => {
   await expect(page.locator(".end-screen")).toBeVisible();
   await expect(page.getByText("Energie ist aufgebraucht.")).toBeVisible();
   await expect(page.locator(".end-stat").filter({ hasText: "Erreichte Gipfel" }).locator("strong")).toHaveText("0 / 7");
+  await page.getByRole("button", { name: "Zum Menü" }).click();
+  await page.getByRole("button", { name: "Vergangene Spiele" }).click();
+  await expect(page.locator(".history-item")).toContainText("Tour abgebrochen");
+  await page.reload();
+  await page.getByRole("button", { name: "Vergangene Spiele" }).click();
+  await expect(page.locator(".history-item")).toContainText("Tour abgebrochen");
 });

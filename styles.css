@@ -188,11 +188,15 @@ h1 { font-weight: 900; text-transform: uppercase; color: var(--deep-pine); }
 .dots { display: flex; gap: 5px; }
 .dots i { width: 8px; height: 8px; border: 1px solid var(--ink); background: var(--white); }
 .dots i.active { background: var(--coral); }
-.joker-list, .lead-log { display: grid; gap: 7px; margin-top: 10px; }
+.joker-list, .lead-log, .history-list { display: grid; gap: 7px; margin-top: 10px; }
 .joker-item, .lead-log section { padding: 8px; border: 2px solid var(--ink); background: var(--white); }
 .joker-item p, .lead-log p { margin: 4px 0 7px; color: var(--muted); font-size: 9px; line-height: 1.45; }
 .joker-item .button { min-height: 34px; width: 100%; padding: 6px; font-size: 9px; }
 .lead-log h3 { font-size: 10px; line-height: 1.4; color: var(--deep-pine); text-transform: uppercase; }
+.history-item { padding: 9px; border: 2px solid var(--ink); background: var(--white); }
+.history-item > div { display: flex; justify-content: space-between; gap: 8px; color: var(--deep-pine); font-size: 10px; text-transform: uppercase; }
+.history-item > div span { color: var(--muted); }
+.history-item p { margin-top: 5px; color: var(--muted); font-size: 9px; line-height: 1.4; }
 
 @media (max-width: 380px) {
   #app { padding-left: 10px; padding-right: 10px; }

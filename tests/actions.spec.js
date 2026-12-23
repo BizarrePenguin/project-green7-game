@@ -29,6 +29,35 @@ test("Eine Person kann eine Tour im Solo-Modus starten", async ({ page }) => {
   await expect(page.locator(".joker-item").filter({ hasText: "Mechaniker" }).getByRole("button", { name: "Rolle unbesetzt" })).toBeVisible();
 });
 
+test("Der aktuelle Spielstand wird nach einem Reload fortgesetzt", async ({ page }) => {
+  const spiel = new Spiel(page);
+  await spiel.öffnen();
+  await spiel.neuesSoloSpiel("Anna");
+  await spiel.sichereEntscheidung();
+
+  await page.reload();
+
+  await expect(page.locator(".result-copy")).toContainText("Sicher gewählt");
+  await expect.poll(() => spiel.ressourcen()).toEqual({
+    energie: 32,
+    proviant: 27,
+    moral: 32
+  });
+});
+
+test("Eine manuell beendete Tour erscheint als abgebrochen", async ({ page }) => {
+  const spiel = new Spiel(page);
+  await spiel.öffnen();
+  await spiel.neuesSoloSpiel("Anna");
+
+  await page.getByRole("button", { name: "Tour beenden", exact: true }).click();
+  await page.locator('[data-action="confirm-exit"]').click();
+  await page.getByRole("button", { name: "Vergangene Spiele" }).click();
+
+  await expect(page.locator(".history-item")).toContainText("Tour abgebrochen");
+  await expect(page.locator(".history-item")).toContainText("Tour manuell abgebrochen.");
+});
+
 test("Statusleisten-Kästchen sind gleich breit und vertikal zentriert", async ({ page }) => {
   const spiel = new Spiel(page);
   await spiel.öffnen();

@@ -1,5 +1,145 @@
 const app = document.querySelector("#app");
-let state = { screen: "menu" };
+const ACTIVE_COOKIE_PREFIX = "green7.active.";
+const HISTORY_COOKIE_PREFIX = "green7.history.";
+const COOKIE_CHUNK_SIZE = 3000;
+const HISTORY_LIMIT = 30;
+
+function cookieValue(name) {
+  const prefix = `${name}=`;
+  const cookie = document.cookie.split("; ").find(entry => entry.startsWith(prefix));
+  return cookie ? cookie.slice(prefix.length) : null;
+}
+
+function deleteCookie(name) {
+  document.cookie = `${name}=; Path=/; Max-Age=0; SameSite=Lax`;
+}
+
+function chunkCookieValue(value) {
+  const chunks = [];
+  let chunk = "";
+  let encodedLength = 0;
+  for (const character of value) {
+    const characterLength = encodeURIComponent(character).length;
+    if (chunk && encodedLength + characterLength > COOKIE_CHUNK_SIZE) {
+      chunks.push(chunk);
+      chunk = "";
+      encodedLength = 0;
+    }
+    chunk += character;
+    encodedLength += characterLength;
+  }
+  if (chunk) chunks.push(chunk);
+  return chunks;
+}
+
+function writeCookieChunks(prefix, value) {
+  const chunks = chunkCookieValue(JSON.stringify(value));
+  let oldChunkCount = 0;
+  while (cookieValue(`${prefix}${oldChunkCount}`) !== null) oldChunkCount++;
+  chunks.forEach((chunk, index) => {
+    document.cookie = `${prefix}${index}=${encodeURIComponent(chunk)}; Path=/; Max-Age=31536000; SameSite=Lax`;
+  });
+  for (let index = chunks.length; index < oldChunkCount; index++) deleteCookie(`${prefix}${index}`);
+}
+
+function readCookieChunks(prefix) {
+  let value = "";
+  let index = 0;
+  while (true) {
+    const chunk = cookieValue(`${prefix}${index}`);
+    if (chunk === null) break;
+    value += decodeURIComponent(chunk);
+    index++;
+  }
+  return value || null;
+}
+
+function readStoredJson(prefix, label) {
+  try {
+    const value = readCookieChunks(prefix);
+    return value ? JSON.parse(value) : null;
+  } catch (error) {
+    console.warn(`Die gespeicherte ${label} konnte nicht gelesen werden.`, error);
+    let index = 0;
+    while (cookieValue(`${prefix}${index}`) !== null) {
+      deleteCookie(`${prefix}${index}`);
+      index++;
+    }
+    return null;
+  }
+}
+
+function normalizeRestoredSession(session) {
+  if (!session || typeof session !== "object" || !["game", "end"].includes(session.screen)) return null;
+  if (!Array.isArray(session.participants) || !session.resources) return null;
+  if (session.rolling) {
+    session.rolling = false;
+    session.result = null;
+  }
+  return session;
+}
+
+function createSessionId() {
+  return typeof crypto.randomUUID === "function"
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+function readHistory() {
+  const stored = readStoredJson(HISTORY_COOKIE_PREFIX, "Spielhistorie");
+  return Array.isArray(stored) ? stored : [];
+}
+
+function archiveCurrentGame() {
+  if (!state.sessionId || history.some(game => game.id === state.sessionId)) return;
+  history.unshift({
+    id: state.sessionId,
+    startedAt: state.startedAt,
+    completedAt: new Date().toISOString(),
+    lost: Boolean(state.lost),
+    endReason: state.endReason,
+    summits: state.summits,
+    chaptersCompleted: state.chaptersCompleted,
+    team: state.participants.map(player => player.name),
+    resources: { ...state.resources },
+    mode: state.mode
+  });
+  history = history.slice(0, HISTORY_LIMIT);
+  writeCookieChunks(HISTORY_COOKIE_PREFIX, history);
+}
+
+function clearActiveCookies() {
+  activeSession = null;
+  let index = 0;
+  while (cookieValue(`${ACTIVE_COOKIE_PREFIX}${index}`) !== null) {
+    deleteCookie(`${ACTIVE_COOKIE_PREFIX}${index}`);
+    index++;
+  }
+}
+
+function abandonCurrentGame() {
+  if (state.screen !== "game") return;
+  state.lost = true;
+  state.endReason = UI_TEXTS.exit.aborted;
+  archiveCurrentGame();
+  clearActiveCookies();
+  state = { screen: "menu" };
+  modal = null;
+}
+
+function persistCurrentState() {
+  if (state.screen === "game") {
+    activeSession = state;
+    writeCookieChunks(ACTIVE_COOKIE_PREFIX, state);
+  } else if (state.screen === "end") {
+    archiveCurrentGame();
+    clearActiveCookies();
+  }
+}
+
+let activeSession = normalizeRestoredSession(readStoredJson(ACTIVE_COOKIE_PREFIX, "Spielstand"));
+let history = readHistory();
+let state = activeSession ?? { screen: "menu" };
 let modal = null;
 let tutorialPointer = null;
 
@@ -97,7 +237,7 @@ function newGame(participants) {
     name: player.name.trim() || state.soloNameSuggestion
   }));
   state = {
-    screen: "game", mode: state.mode, participants: gameParticipants, diceMax, diceMode, resources: { energy: absoluteResourceValue(CONFIG.startValue), food: absoluteResourceValue(CONFIG.startValue), morale: absoluteResourceValue(CONFIG.startValue) },
+    screen: "game", sessionId: createSessionId(), startedAt: new Date().toISOString(), mode: state.mode, participants: gameParticipants, diceMax, diceMode, resources: { energy: absoluteResourceValue(CONFIG.startValue), food: absoluteResourceValue(CONFIG.startValue), morale: absoluteResourceValue(CONFIG.startValue) },
     deck: shuffled(CARDS), chapter: 0, eventIndex: 0, phase: "event", currentCard: null,
     result: null, rolling: false, awaitingPhysicalRoll: false, activeRollDiceMax: null, activeRiskSuccessFrom: null, rollInputError: "",
     summitEvents: [], summitEventIndex: 0, currentSummitEvent: null, summitRoll: null, summitRollDiceMax: null, summitCost: null, summitStarted: false,
@@ -398,10 +538,12 @@ function useJoker(roleId) {
 }
 
 function renderMenu() {
+  const resumeButton = activeSession ? `<button class="button" data-action="resume">${UI_TEXTS.menu.resume}</button>` : "";
+  const historyButton = history.length ? `<button class="button secondary" data-action="history">${UI_TEXTS.menu.history}</button>` : "";
   return shell(`<main class="menu-screen">
     ${renderHeroScene(CONFIG.banner)}
     <div class="title-card"><span class="eyebrow">${UI_TEXTS.menu.eyebrow}</span><h1>${UI_TEXTS.menu.title}</h1><p class="subtitle">${CONFIG.subtitle}</p></div>
-    <div class="menu-actions"><button class="button" data-action="setup">${UI_TEXTS.menu.newGame}</button><button class="button secondary" data-action="tutorial">${UI_TEXTS.menu.tutorial}</button><button class="button text" data-action="about">${UI_TEXTS.menu.about}</button></div><p class="menu-foot">${UI_TEXTS.menu.foot}</p>
+    <div class="menu-actions">${resumeButton}<button class="button" data-action="setup">${UI_TEXTS.menu.newGame}</button>${historyButton}<button class="button secondary" data-action="tutorial">${UI_TEXTS.menu.tutorial}</button><button class="button text" data-action="about">${UI_TEXTS.menu.about}</button></div><p class="menu-foot">${UI_TEXTS.menu.foot}</p>
   </main>`);
 }
 
@@ -560,6 +702,15 @@ function renderLeaderSummaryModal() {
   return `<div class="modal-backdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><h2 id="modal-title">${UI_TEXTS.leaders.title}</h2><button class="icon-button" data-action="close-modal" aria-label="${UI_TEXTS.leaders.close}">×</button></div><div class="lead-log">${summaries}</div></section></div>`;
 }
 
+function renderHistoryModal() {
+  const entries = history.map(game => {
+    const date = new Date(game.completedAt).toLocaleDateString("de-DE");
+    const status = game.lost ? UI_TEXTS.history.lost : UI_TEXTS.history.won;
+    return `<section class="history-item"><div><strong>${escapeHtml(status)}</strong><span>${escapeHtml(date)}</span></div><p>${UI_TEXTS.history.summits}: ${game.summits} / ${CONFIG.chapters.length} · ${UI_TEXTS.history.stages}: ${game.chaptersCompleted} / ${CONFIG.chapters.length}</p><p>${UI_TEXTS.history.team}: ${game.team.map(escapeHtml).join(", ")}</p><p>${UI_TEXTS.history.resources}: ${game.resources.energy} · ${game.resources.food} · ${game.resources.morale}</p><p>${escapeHtml(game.endReason)}</p></section>`;
+  }).join("");
+  return `<div class="modal-backdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><h2 id="modal-title">${UI_TEXTS.history.title}</h2><button class="icon-button" data-action="close-modal" aria-label="${UI_TEXTS.history.close}">×</button></div><div class="history-list">${entries || `<p class="modal-copy">${UI_TEXTS.history.empty}</p>`}</div></section></div>`;
+}
+
 function renderDiceSettingsModal() {
   return `<div class="modal-backdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><h2 id="modal-title">${UI_TEXTS.settings.title}</h2><button class="icon-button" data-action="cancel-settings" aria-label="${UI_TEXTS.settings.close}">×</button></div><p class="modal-copy">${UI_TEXTS.settings.copy}</p>${renderDiceSettings(modal, "modal")}<div class="modal-foot"><button class="button secondary" data-action="cancel-settings">${UI_TEXTS.settings.cancel}</button><button class="button" data-action="save-settings" ${diceSettingsError(modal) ? "disabled" : ""}>${UI_TEXTS.settings.apply}</button></div></section></div>`;
 }
@@ -571,6 +722,7 @@ function renderModal() {
   if (modal.type === "tutorial") return renderTutorialModal();
   if (modal.type === "jokers") return renderJokersModal();
   if (modal.type === "leaders") return renderLeaderSummaryModal();
+  if (modal.type === "history") return renderHistoryModal();
   if (modal.type === "about") return `<div class="modal-backdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><h2 id="modal-title">${UI_TEXTS.about.title}</h2><button class="icon-button" data-action="close-modal" aria-label="${UI_TEXTS.about.close}">×</button></div><p class="modal-copy">${UI_TEXTS.about.copy}<br><br><em>${UI_TEXTS.about.gift}</em></p></section></div>`;
   return "";
 }
@@ -585,6 +737,7 @@ function render() {
   if (beginButton) beginButton.disabled = Boolean(setupError());
   const saveSettingsButton = app.querySelector('[data-action="save-settings"]');
   if (saveSettingsButton) saveSettingsButton.disabled = Boolean(diceSettingsError(modal));
+  persistCurrentState();
 }
 
 app.addEventListener("input", event => {
@@ -638,6 +791,12 @@ app.addEventListener("click", event => {
   if (!button) { if (event.target.classList.contains("modal-backdrop")) modal = null, render(); return; }
   const action = button.dataset.action;
   if (action === "menu") { state = { screen: "menu" }; modal = null; }
+  else if (action === "resume") {
+    if (!activeSession) return;
+    state = normalizeRestoredSession(activeSession) ?? { screen: "menu" };
+    modal = null;
+  }
+  else if (action === "history") modal = { type: "history" };
   else if (action === "setup") openSetup();
   else if (action === "mode") {
     state.mode = button.dataset.value;
@@ -651,7 +810,7 @@ app.addEventListener("click", event => {
   }
   else if (action === "exit") modal = { type: "exit" };
   else if (action === "cancel-exit") modal = null;
-  else if (action === "confirm-exit") { state = { screen: "menu" }; modal = null; }
+  else if (action === "confirm-exit") abandonCurrentGame();
   else if (action === "players") {
     const count = Number(button.dataset.value);
     while (state.participants.length < count) state.participants.push({ name: "", role: "" });

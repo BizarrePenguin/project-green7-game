@@ -117,9 +117,22 @@ const UI_TEXTS = {
     eyebrow: "Ein kooperatives Alpen-Abenteuer",
     title: "Immer weiter",
     newGame: "Neues Spiel",
+    resume: "Spiel fortsetzen",
+    history: "Vergangene Spiele",
     tutorial: "So wird gespielt",
     about: "Über das Spiel",
     foot: "Ein Wihnachtsgeschenk für Nino Schneyer"
+  },
+  history: {
+    title: "Vergangene Spiele",
+    close: "Schließen",
+    empty: "Noch keine beendeten Spiele.",
+    won: "Tour geschafft",
+    lost: "Tour abgebrochen",
+    summits: "Gipfel",
+    stages: "Etappen",
+    team: "Team",
+    resources: "Ressourcen"
   },
   setup: {
     eyebrow: "Bevor es losgeht",
@@ -262,7 +275,8 @@ const UI_TEXTS = {
     title: "Tour beenden?",
     copy: "Euer bisheriger Fortschritt geht verloren.",
     continue: "Weiterspielen",
-    confirm: "Tour beenden"
+    confirm: "Tour beenden",
+    aborted: "Tour manuell abgebrochen."
   },
   about: {
     title: "Über das Spiel",
