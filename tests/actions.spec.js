@@ -80,11 +80,11 @@ test("Eine sichere Entscheidung verändert nur den erwarteten Wert", async ({ pa
   await spiel.führungÜbernehmen();
   await spiel.sichereEntscheidung();
 
-  await expect(page.locator(".result-copy")).toContainText("Proviant −1");
+  await expect(page.locator(".result-copy")).toContainText("Proviant −5");
   await expect.poll(() => spiel.ressourcen()).toEqual({
-    energie: 7,
-    proviant: 6,
-    moral: 7
+    energie: 32,
+    proviant: 27,
+    moral: 32
   });
 });
 
@@ -96,11 +96,11 @@ test("Ein riskantes Ereignis kann mit einem bestimmten Würfel schlecht ausgehen
   await spiel.riskanteEntscheidung();
 
   await expect(page.locator(".result-copy")).toContainText("1 gewürfelt");
-  await expect(page.locator(".result-copy")).toContainText("Energie −2");
+  await expect(page.locator(".result-copy")).toContainText("Energie −10");
   await expect.poll(() => spiel.ressourcen()).toEqual({
-    energie: 5,
-    proviant: 7,
-    moral: 7
+    energie: 22,
+    proviant: 32,
+    moral: 32
   });
 });
 

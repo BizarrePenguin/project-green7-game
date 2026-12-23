@@ -2,8 +2,12 @@
 const CONFIG = {
   subtitle: "7 Gipfel, 7 Länder - by fair means",
   banner: "Eine Pixel-Art Reise durch die Alpen",
-  startValue: 7,
-  maxValue: 9,
+  startValue: 7 / 9,
+  maxValue: 42,
+  summitRetreatCosts: {
+    direct: 1 / 9,
+    started: 3 / 9
+  },
   cardsPerChapter: 3,
   soloNames: ["Alpenfuchs", "Gipfelgeist", "Wolkenläufer", "Steinadler", "Kletterkeks", "Felsflitzer", "Höhenwolf", "Nebellöwe"],
   chapters: [
@@ -16,9 +20,11 @@ const CONFIG = {
     { name: "Triglav", height: "2864 m", country: "Slowenien", code: "SI", difficulty: "leicht", scene: "Der letzte Gipfel. Noch einmal zusammen anpacken." }
   ]
 };
+const absoluteResourceValue = relative => Math.floor(relative * CONFIG.maxValue);
+const clamp = value => Math.max(0, Math.min(CONFIG.maxValue, value));
 
 // Würfel
-const DICE_MIN = 2;
+const DICE_MIN = 6;
 const DICE_MAX_LIMIT = 20;
 
 // Anleitung
@@ -27,13 +33,13 @@ const TUTORIAL = [
   ["Drei gemeinsame Werte", "Energie, Proviant und Moral werden von allen geteilt. Sinkt eines davon auf 0, endet die Tour sofort."],
   ["Unterwegs", "Auf den Rad-Etappen zwischen den Gipfeln geschehen verschiedene Ereignisse. Bei jedem Ereignis besprecht ihr die sichere oder die riskante Option. Bei einem analogen Würfel tragt ihr das Ergebnis ein, bei einem digitalen Würfel würfelt das Spiel für euch. Die Ereignisse beeinflussen eure Ressourcen."],
   ["Rollen und Joker", "Jede Person wählt eine Rolle. Passend zur Rolle führt die Person das Ereignis an und würfelt. Jede Rolle hat einen Joker, den ihr einmal pro Tour einsetzen könnt."],
-  ["Am Gipfel", "Jeder Gipfel hat eine feste Schwierigkeit und eine Anzahl von Ereignissen. Vor jedem Ereignis wird gewürfelt; der Wurf bestimmt die Energie- und Proviantkosten. Weiter zahlt diese Kosten, Umkehr kostet Moral. Direkt vor dem ersten Ereignis sind es −1 Moral, danach −3. Auf dem Gipfel ist Moral wieder auf Maximum."]
+  ["Am Gipfel", `Jeder Gipfel hat eine feste Schwierigkeit und eine Anzahl von Ereignissen. Vor jedem Ereignis wird gewürfelt; der Wurf bestimmt die Energie- und Proviantkosten. Weiter zahlt diese Kosten, Umkehr kostet Moral. Direkt vor dem ersten Ereignis sind es −${absoluteResourceValue(CONFIG.summitRetreatCosts.direct)} Moral, danach −${absoluteResourceValue(CONFIG.summitRetreatCosts.started)}. Auf dem Gipfel ist Moral wieder auf Maximum.`]
 ];
 
 // Rollen
 const ROLES = [
-  { id: "cook", name: "Koch", text: "Hält die Vorräte im Blick", joker: "Proviant +3", cue: "Ein Blick in die Taschen könnte sich lohnen." },
-  { id: "morale", name: "Moralbooster", text: "Hält die Stimmung oben", joker: "Moral +3", cue: "Ein bisschen Rückenwind für die Laune wäre gut." },
+  { id: "cook", name: "Koch", text: "Hält die Vorräte im Blick", joker: "Proviant", jokerEffect: { food: 1 / 9 }, cue: "Ein Blick in die Taschen könnte sich lohnen." },
+  { id: "morale", name: "Moralbooster", text: "Hält die Stimmung oben", joker: "Moral", jokerEffect: { morale: 1 / 9 }, cue: "Ein bisschen Rückenwind für die Laune wäre gut." },
   { id: "rope", name: "Seilführer", text: "Behält den Berg im Blick", joker: "Einen Gipfelwurf wiederholen", cue: "Am Berg ist ein ruhiger Griff gefragt." },
   { id: "mechanic", name: "Mechaniker", text: "Kennt jedes Radgeräusch", joker: "Bei einem Risiko den guten Ausgang wählen", cue: "Da klingt etwas nicht ganz rund." },
   { id: "navigator", name: "Navigator", text: "Findet den Weg durch die Etappe", joker: "Eine Ereigniskarte tauschen", cue: "Der Weg hält eine Entscheidung bereit." }
@@ -41,63 +47,63 @@ const ROLES = [
 
 // Rad-Ereignisse
 const CARDS = [
-  { title: "Passstraße, endlich!", text: "Die Beine maulen, aber die Kehren werden flacher. Oben verstummt sogar das Navi kurz.", leadRole: "navigator", safe: { label: "Riegel teilen", effects: { food: -1 }, text: "Proviant −1" }, risk: { good: { effects: { morale: 1 }, text: "Moral +1" }, bad: { effects: { energy: -2 }, text: "Energie −2" } } },
-  { title: "Gegenwind deluxe", text: "Der Wind kommt frontal und offenbar mit einer persönlichen Botschaft.", leadRole: "navigator", safe: { label: "Kleiner Gang", effects: { energy: -1 }, text: "Energie −1" }, risk: { good: { effects: { energy: 2 }, text: "Energie +2" }, bad: { effects: { morale: -2 }, text: "Moral −2" } } },
-  { title: "Das Café am Weg", text: "Kaffee, Kuchen und kurz so tun, als wäre das ein Sonntagsausflug.", leadRole: "cook", safe: { label: "Kuchen für alle", effects: { food: -2 }, text: "Proviant −2" }, risk: { good: { effects: { morale: 2 }, text: "Moral +2" }, bad: { effects: { food: -2 }, text: "Proviant −2" } } },
-  { title: "Ein Platten", text: "Das Hinterrad macht pfffft. Immerhin ist der Boden trocken.", leadRole: "mechanic", safe: { label: "In Ruhe flicken", effects: { energy: -1 }, text: "Energie −1" }, risk: { good: { effects: { energy: 2 }, text: "Energie +2" }, bad: { effects: { energy: -3 }, text: "Energie −3" } } },
-  { title: "Mittagshitze", text: "Der Asphalt flimmert. Selbst die Kühe suchen Schatten.", leadRole: "morale", safe: { label: "Wasserpause", effects: { food: -1 }, text: "Proviant −1" }, risk: { good: { effects: { energy: 2 }, text: "Energie +2" }, bad: { effects: { morale: -2 }, text: "Moral −2" } } },
-  { title: "Zeltplatz mit Aussicht", text: "Der Platz ist eben, der Himmel klar. Das Zelt steht nach nur drei Diskussionen.", leadRole: "cook", safe: { label: "Früh ins Zelt", effects: { energy: 1 }, text: "Energie +1" }, risk: { good: { effects: { morale: 2 }, text: "Moral +2" }, bad: { effects: { food: -1 }, text: "Proviant −1" } } },
-  { title: "Wetterumschwung", text: "Eine dunkle Wolke rollt über den Grat. Regenjacken werden plötzlich Luxusmode.", leadRole: "navigator", safe: { label: "Regenzeug anziehen", effects: { energy: -1 }, text: "Energie −1" }, risk: { good: { effects: { food: 1 }, text: "Proviant +1" }, bad: { effects: { energy: -2 }, text: "Energie −2" } } },
-  { title: "Die Beine werden schwer", text: "Der Tacho zeigt weiter bergauf. Die Beine melden einen Darstellungsfehler.", leadRole: "morale", safe: { label: "Tempo rausnehmen", effects: { morale: -1 }, text: "Moral −1" }, risk: { good: { effects: { energy: 2 }, text: "Energie +2" }, bad: { effects: { morale: -2 }, text: "Moral −2" } } },
-  { title: "Gute Laune steckt an", text: "Jemand stimmt ein Lied an. Niemand kennt die zweite Strophe, alle singen sie trotzdem.", leadRole: "morale", safe: { label: "Mitsingen", effects: { morale: 1 }, text: "Moral +1" }, risk: { good: { effects: { morale: 2 }, text: "Moral +2" }, bad: { effects: { energy: -1 }, text: "Energie −1" } } },
-  { title: "Der letzte Riegel", text: "Im Gepäck raschelt eine Notration. Später ist offenbar jetzt.", leadRole: "cook", safe: { label: "Notration teilen", effects: { food: 1 }, text: "Proviant +1" }, risk: { good: { effects: { energy: 2 }, text: "Energie +2" }, bad: { effects: { food: -2 }, text: "Proviant −2" } } },
-  { title: "Der lange Tunnel", text: "Ein Licht am Ende ist zu sehen. Es ist tatsächlich der Ausgang.", leadRole: "navigator", safe: { label: "Zusammenbleiben", effects: { morale: -1 }, text: "Moral −1" }, risk: { good: { effects: { morale: 1 }, text: "Moral +1" }, bad: { effects: { energy: -2 }, text: "Energie −2" } } },
-  { title: "Lose Schraube", text: "Irgendwo am Rad klappert es im Takt. Der Takt wird langsam nervig.", leadRole: "mechanic", safe: { label: "Anhalten und prüfen", effects: { energy: -1 }, text: "Energie −1" }, risk: { good: { effects: { energy: 1 }, text: "Energie +1" }, bad: { effects: { energy: -3 }, text: "Energie −3" } } },
-  { title: "Der Brunnen", text: "Klares Wasser, kalte Hände und ein kurzer Grund zum Anhalten.", leadRole: "cook", safe: { label: "Flaschen auffüllen", effects: { food: 1 }, text: "Proviant +1" }, risk: { good: { effects: { energy: 2 }, text: "Energie +2" }, bad: { effects: { morale: -1 }, text: "Moral −1" } } },
-  { title: "Rampe ohne Ende", text: "Hinter der Kurve kommt eine weitere Rampe. Natürlich kommt sie.", leadRole: "rope", safe: { label: "Schieben und sparen", effects: { energy: -2 }, text: "Energie −2" }, risk: { good: { effects: { energy: 3 }, text: "Energie +3" }, bad: { effects: { energy: -3 }, text: "Energie −3" } } },
-  { title: "Das Gepäck wackelt", text: "Eine Tasche hat sich gelöst und schwingt verdächtig nah an den Speichen.", leadRole: "mechanic", safe: { label: "Neu verzurren", effects: { energy: -1 }, text: "Energie −1" }, risk: { good: { effects: { food: 1 }, text: "Proviant +1" }, bad: { effects: { energy: -2 }, text: "Energie −2" } } },
-  { title: "Kuhherde auf der Straße", text: "Die Kühe haben Vorfahrt. Das scheint hier nicht verhandelbar.", leadRole: "navigator", safe: { label: "Warten", effects: { morale: -1 }, text: "Moral −1" }, risk: { good: { effects: { morale: 2 }, text: "Moral +2" }, bad: { effects: { energy: -1 }, text: "Energie −1" } } },
-  { title: "Schuhsohle auf Wanderschaft", text: "Ein Schuh macht sich selbstständig. Der Fuß ist weniger begeistert.", leadRole: "mechanic", safe: { label: "Reparieren", effects: { energy: -1 }, text: "Energie −1" }, risk: { good: { effects: { energy: 2 }, text: "Energie +2" }, bad: { effects: { food: -1 }, text: "Proviant −1" } } },
-  { title: "Abendrot am Hang", text: "Der Himmel wird rosa. Die Steigung bleibt leider dieselbe.", leadRole: "morale", safe: { label: "Kurz verschnaufen", effects: { energy: 1 }, text: "Energie +1" }, risk: { good: { effects: { morale: 2 }, text: "Moral +2" }, bad: { effects: { food: -1 }, text: "Proviant −1" } } },
-  { title: "Der Campingplatz ist voll", text: "Alle Plätze belegt. Ein flaches Stück Wiese sieht plötzlich sehr einladend aus.", leadRole: "cook", safe: { label: "Einfaches Abendessen", effects: { food: -1 }, text: "Proviant −1" }, risk: { good: { effects: { morale: 2 }, text: "Moral +2" }, bad: { effects: { energy: -2 }, text: "Energie −2" } } },
-  { title: "Aussicht mit Umweg", text: "Der Wegweiser verspricht einen tollen Blick und verschweigt den kleinen Umweg.", leadRole: "navigator", safe: { label: "Direkt weiter", effects: { morale: -1 }, text: "Moral −1" }, risk: { good: { effects: { morale: 2 }, text: "Moral +2" }, bad: { effects: { energy: -2 }, text: "Energie −2" } } },
-  { title: "Abfahrt mit Respektabstand", text: "Die Straße fällt steil ab. Die Bremsen dürfen heute zeigen, was sie können.", leadRole: "rope", safe: { label: "Langsam rollen", effects: { energy: -1 }, text: "Energie −1" }, risk: { good: { effects: { energy: 2 }, text: "Energie +2" }, bad: { effects: { energy: -3 }, text: "Energie −3" } } },
-  { title: "Regen im Anmarsch", text: "Die Wolken schließen sich. Das Wetter hat offenbar den kürzeren Weg gefunden.", leadRole: "navigator", safe: { label: "Schutz suchen", effects: { energy: -1 }, text: "Energie −1" }, risk: { good: { effects: { morale: 1 }, text: "Moral +1" }, bad: { effects: { energy: -3 }, text: "Energie −3" } } },
-  { title: "Die Kette springt", text: "Ein Knacken, ein Ruck, dann ist die Kette neben statt auf dem Ritzel.", leadRole: "mechanic", safe: { label: "Sauber wieder auflegen", effects: { energy: -1 }, text: "Energie −1" }, risk: { good: { effects: { energy: 2 }, text: "Energie +2" }, bad: { effects: { energy: -3 }, text: "Energie −3" } } },
-  { title: "Gipfelstau", text: "Kurz vor dem Gipfel wird es eng. Auch hier gibt es offenbar Stoßzeiten.", leadRole: "rope", safe: { label: "Warten und durchatmen", effects: { energy: 1 }, text: "Energie +1" }, risk: { good: { effects: { morale: 2 }, text: "Moral +2" }, bad: { effects: { morale: -2 }, text: "Moral −2" } } }
+  { title: "Passstraße, endlich!", text: "Die Beine maulen, aber die Kehren werden flacher. Oben verstummt sogar das Navi kurz.", leadRole: "navigator", safe: { label: "Riegel teilen", effects: { food: -1 / 9 } }, risk: { good: { effects: { morale: 1 / 9 } }, bad: { effects: { energy: -2 / 9 } } } },
+  { title: "Gegenwind deluxe", text: "Der Wind kommt frontal und offenbar mit einer persönlichen Botschaft.", leadRole: "navigator", safe: { label: "Kleiner Gang", effects: { energy: -1 / 9 } }, risk: { good: { effects: { energy: 2 / 9 } }, bad: { effects: { morale: -2 / 9 } } } },
+  { title: "Das Café am Weg", text: "Kaffee, Kuchen und kurz so tun, als wäre das ein Sonntagsausflug.", leadRole: "cook", safe: { label: "Kuchen für alle", effects: { food: -2 / 9 } }, risk: { good: { effects: { morale: 2 / 9 } }, bad: { effects: { food: -2 / 9 } } } },
+  { title: "Ein Platten", text: "Das Hinterrad macht pfffft. Immerhin ist der Boden trocken.", leadRole: "mechanic", safe: { label: "In Ruhe flicken", effects: { energy: -1 / 9 } }, risk: { good: { effects: { energy: 2 / 9 } }, bad: { effects: { energy: -3 / 9 } } } },
+  { title: "Mittagshitze", text: "Der Asphalt flimmert. Selbst die Kühe suchen Schatten.", leadRole: "morale", safe: { label: "Wasserpause", effects: { food: -1 / 9 } }, risk: { good: { effects: { energy: 2 / 9 } }, bad: { effects: { morale: -2 / 9 } } } },
+  { title: "Zeltplatz mit Aussicht", text: "Der Platz ist eben, der Himmel klar. Das Zelt steht nach nur drei Diskussionen.", leadRole: "cook", safe: { label: "Früh ins Zelt", effects: { energy: 1 / 9 } }, risk: { good: { effects: { morale: 2 / 9 } }, bad: { effects: { food: -1 / 9 } } } },
+  { title: "Wetterumschwung", text: "Eine dunkle Wolke rollt über den Grat. Regenjacken werden plötzlich Luxusmode.", leadRole: "navigator", safe: { label: "Regenzeug anziehen", effects: { energy: -1 / 9 } }, risk: { good: { effects: { food: 1 / 9 } }, bad: { effects: { energy: -2 / 9 } } } },
+  { title: "Die Beine werden schwer", text: "Der Tacho zeigt weiter bergauf. Die Beine melden einen Darstellungsfehler.", leadRole: "morale", safe: { label: "Tempo rausnehmen", effects: { morale: -1 / 9 } }, risk: { good: { effects: { energy: 2 / 9 } }, bad: { effects: { morale: -2 / 9 } } } },
+  { title: "Gute Laune steckt an", text: "Jemand stimmt ein Lied an. Niemand kennt die zweite Strophe, alle singen sie trotzdem.", leadRole: "morale", safe: { label: "Mitsingen", effects: { morale: 1 / 9 } }, risk: { good: { effects: { morale: 2 / 9 } }, bad: { effects: { energy: -1 / 9 } } } },
+  { title: "Der letzte Riegel", text: "Im Gepäck raschelt eine Notration. Später ist offenbar jetzt.", leadRole: "cook", safe: { label: "Notration teilen", effects: { food: 1 / 9 } }, risk: { good: { effects: { energy: 2 / 9 } }, bad: { effects: { food: -2 / 9 } } } },
+  { title: "Der lange Tunnel", text: "Ein Licht am Ende ist zu sehen. Es ist tatsächlich der Ausgang.", leadRole: "navigator", safe: { label: "Zusammenbleiben", effects: { morale: -1 / 9 } }, risk: { good: { effects: { morale: 1 / 9 } }, bad: { effects: { energy: -2 / 9 } } } },
+  { title: "Lose Schraube", text: "Irgendwo am Rad klappert es im Takt. Der Takt wird langsam nervig.", leadRole: "mechanic", safe: { label: "Anhalten und prüfen", effects: { energy: -1 / 9 } }, risk: { good: { effects: { energy: 1 / 9 } }, bad: { effects: { energy: -3 / 9 } } } },
+  { title: "Der Brunnen", text: "Klares Wasser, kalte Hände und ein kurzer Grund zum Anhalten.", leadRole: "cook", safe: { label: "Flaschen auffüllen", effects: { food: 1 / 9 } }, risk: { good: { effects: { energy: 2 / 9 } }, bad: { effects: { morale: -1 / 9 } } } },
+  { title: "Rampe ohne Ende", text: "Hinter der Kurve kommt eine weitere Rampe. Natürlich kommt sie.", leadRole: "rope", safe: { label: "Schieben und sparen", effects: { energy: -2 / 9 } }, risk: { good: { effects: { energy: 3 / 9 } }, bad: { effects: { energy: -3 / 9 } } } },
+  { title: "Das Gepäck wackelt", text: "Eine Tasche hat sich gelöst und schwingt verdächtig nah an den Speichen.", leadRole: "mechanic", safe: { label: "Neu verzurren", effects: { energy: -1 / 9 } }, risk: { good: { effects: { food: 1 / 9 } }, bad: { effects: { energy: -2 / 9 } } } },
+  { title: "Kuhherde auf der Straße", text: "Die Kühe haben Vorfahrt. Das scheint hier nicht verhandelbar.", leadRole: "navigator", safe: { label: "Warten", effects: { morale: -1 / 9 } }, risk: { good: { effects: { morale: 2 / 9 } }, bad: { effects: { energy: -1 / 9 } } } },
+  { title: "Schuhsohle auf Wanderschaft", text: "Ein Schuh macht sich selbstständig. Der Fuß ist weniger begeistert.", leadRole: "mechanic", safe: { label: "Reparieren", effects: { energy: -1 / 9 } }, risk: { good: { effects: { energy: 2 / 9 } }, bad: { effects: { food: -1 / 9 } } } },
+  { title: "Abendrot am Hang", text: "Der Himmel wird rosa. Die Steigung bleibt leider dieselbe.", leadRole: "morale", safe: { label: "Kurz verschnaufen", effects: { energy: 1 / 9 } }, risk: { good: { effects: { morale: 2 / 9 } }, bad: { effects: { food: -1 / 9 } } } },
+  { title: "Der Campingplatz ist voll", text: "Alle Plätze belegt. Ein flaches Stück Wiese sieht plötzlich sehr einladend aus.", leadRole: "cook", safe: { label: "Einfaches Abendessen", effects: { food: -1 / 9 } }, risk: { good: { effects: { morale: 2 / 9 } }, bad: { effects: { energy: -2 / 9 } } } },
+  { title: "Aussicht mit Umweg", text: "Der Wegweiser verspricht einen tollen Blick und verschweigt den kleinen Umweg.", leadRole: "navigator", safe: { label: "Direkt weiter", effects: { morale: -1 / 9 } }, risk: { good: { effects: { morale: 2 / 9 } }, bad: { effects: { energy: -2 / 9 } } } },
+  { title: "Abfahrt mit Respektabstand", text: "Die Straße fällt steil ab. Die Bremsen dürfen heute zeigen, was sie können.", leadRole: "rope", safe: { label: "Langsam rollen", effects: { energy: -1 / 9 } }, risk: { good: { effects: { energy: 2 / 9 } }, bad: { effects: { energy: -3 / 9 } } } },
+  { title: "Regen im Anmarsch", text: "Die Wolken schließen sich. Das Wetter hat offenbar den kürzeren Weg gefunden.", leadRole: "navigator", safe: { label: "Schutz suchen", effects: { energy: -1 / 9 } }, risk: { good: { effects: { morale: 1 / 9 } }, bad: { effects: { energy: -3 / 9 } } } },
+  { title: "Die Kette springt", text: "Ein Knacken, ein Ruck, dann ist die Kette neben statt auf dem Ritzel.", leadRole: "mechanic", safe: { label: "Sauber wieder auflegen", effects: { energy: -1 / 9 } }, risk: { good: { effects: { energy: 2 / 9 } }, bad: { effects: { energy: -3 / 9 } } } },
+  { title: "Gipfelstau", text: "Kurz vor dem Gipfel wird es eng. Auch hier gibt es offenbar Stoßzeiten.", leadRole: "rope", safe: { label: "Warten und durchatmen", effects: { energy: 1 / 9 } }, risk: { good: { effects: { morale: 2 / 9 } }, bad: { effects: { morale: -2 / 9 } } } }
 ];
 
 // Gipfel-Ereignisse
 const SUMMIT_EVENTS = {
   leicht: [
-    { title: "Unerwarteter Steilhang", text: "Der Weg zieht plötzlich steil an.", low: { energy: -1, food: -1 }, high: { energy: -2, food: -1 } },
-    { title: "Kuhherde am Felsband", text: "Die Kühe kommen auf euch zu.", low: { energy: -1, food: -1 }, high: { energy: -2, food: -1 } },
-    { title: "Rutschige Stufen", text: "Der Pfad ist nass und jeder Tritt ist eine Herausforderung.", low: { energy: -1, food: -1 }, high: { energy: -2, food: -1 } },
-    { title: "Leichter Nebel", text: "Die Sicht verschlechtert sich.", low: { energy: -1, food: -1 }, high: { energy: -2, food: -1 } },
-    { title: "Lose Wegmarkierung", text: "Der rote Punkt zeigt plötzlich in die falsche Richtung.", low: { energy: -1, food: -1 }, high: { energy: -2, food: -1 } },
-    { title: "Bachüberquerung", text: "Das Wasser ist kalt und die Steine sind glatt.", low: { energy: -1, food: -1 }, high: { energy: -2, food: -1 } },
-    { title: "Starker Böenwind", text: "Eine Böe trifft euch genau von der Seite.", low: { energy: -1, food: -1 }, high: { energy: -2, food: -1 } },
-    { title: "Schnee im Schatten", text: "Eine weiße Stelle blockiert den sonst trockenen Weg.", low: { energy: -1, food: -1 }, high: { energy: -2, food: -1 } }
+    { title: "Unerwarteter Steilhang", text: "Der Weg zieht plötzlich steil an.", low: { energy: -0.05, food: -0.05 }, high: { energy: -0.10, food: -0.05 } },
+    { title: "Kuhherde am Felsband", text: "Die Kühe kommen auf euch zu.", low: { energy: -0.05, food: -0.05 }, high: { energy: -0.10, food: -0.05 } },
+    { title: "Rutschige Stufen", text: "Der Pfad ist nass und jeder Tritt ist eine Herausforderung.", low: { energy: -0.05, food: -0.05 }, high: { energy: -0.10, food: -0.05 } },
+    { title: "Leichter Nebel", text: "Die Sicht verschlechtert sich.", low: { energy: -0.05, food: -0.05 }, high: { energy: -0.10, food: -0.05 } },
+    { title: "Lose Wegmarkierung", text: "Der rote Punkt zeigt plötzlich in die falsche Richtung.", low: { energy: -0.05, food: -0.05 }, high: { energy: -0.10, food: -0.05 } },
+    { title: "Bachüberquerung", text: "Das Wasser ist kalt und die Steine sind glatt.", low: { energy: -0.05, food: -0.05 }, high: { energy: -0.10, food: -0.05 } },
+    { title: "Starker Böenwind", text: "Eine Böe trifft euch genau von der Seite.", low: { energy: -0.05, food: -0.05 }, high: { energy: -0.10, food: -0.05 } },
+    { title: "Schnee im Schatten", text: "Eine weiße Stelle blockiert den sonst trockenen Weg.", low: { energy: -0.05, food: -0.05 }, high: { energy: -0.10, food: -0.05 } }
   ],
   mittel: [
-    { title: "Steilhang ohne Halt", text: "Die nächste Passage verlangt alle Kräfte.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
-    { title: "Wild gewordene Kuhherde", text: "Die Herde steht genau auf dem schmalen Weg.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
-    { title: "Felsrutsch", text: "Lose Steine machen das Weiterkommen unberechenbar.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
-    { title: "Dichter Nebel", text: "Der Weg ist kaum noch zu erkennen.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
-    { title: "Schneefeld mit Spalten", text: "Jeder Schritt braucht Konzentration.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
-    { title: "Kalter Regenschauer", text: "Der Weg wird glatt und die Kleidung schwer.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
-    { title: "Geröllkante", text: "Unter den Füßen verschiebt sich der Boden.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
-    { title: "Auf Komoot kein Verlass", text: "Der bekannte Weg endet überraschend.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } }
+    { title: "Steilhang ohne Halt", text: "Die nächste Passage verlangt alle Kräfte.", low: { energy: -0.10, food: -0.10 }, high: { energy: -0.20, food: -0.15 } },
+    { title: "Wild gewordene Kuhherde", text: "Die Herde steht genau auf dem schmalen Weg.", low: { energy: -0.10, food: -0.10 }, high: { energy: -0.20, food: -0.15 } },
+    { title: "Felsrutsch", text: "Lose Steine machen das Weiterkommen unberechenbar.", low: { energy: -0.10, food: -0.10 }, high: { energy: -0.20, food: -0.15 } },
+    { title: "Dichter Nebel", text: "Der Weg ist kaum noch zu erkennen.", low: { energy: -0.10, food: -0.10 }, high: { energy: -0.20, food: -0.15 } },
+    { title: "Schneefeld mit Spalten", text: "Jeder Schritt braucht Konzentration.", low: { energy: -0.10, food: -0.10 }, high: { energy: -0.20, food: -0.15 } },
+    { title: "Kalter Regenschauer", text: "Der Weg wird glatt und die Kleidung schwer.", low: { energy: -0.10, food: -0.10 }, high: { energy: -0.20, food: -0.15 } },
+    { title: "Geröllkante", text: "Unter den Füßen verschiebt sich der Boden.", low: { energy: -0.10, food: -0.10 }, high: { energy: -0.20, food: -0.15 } },
+    { title: "Auf Komoot kein Verlass", text: "Der bekannte Weg endet überraschend.", low: { energy: -0.10, food: -0.10 }, high: { energy: -0.20, food: -0.15 } }
   ],
   schwer: [
-    { title: "Ausgesetzter Steilhang", text: "Der Anstieg ist steil, lang und ohne Ausweichmöglichkeit.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
-    { title: "Wütende Kuhherde", text: "Die Tiere sind nervös und versperren den Aufstieg.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
-    { title: "Einsturzstelle", text: "Der Pfad ist unterbrochen und muss vorsichtig umgangen werden.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
-    { title: "Weißer Nebel", text: "Ohne Sicht wird jede Entscheidung schwerer.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
-    { title: "Gletscherbruch", text: "Die Eisfläche fordert sichere Schritte.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
-    { title: "Blizzard", text: "Wind und Schnee greifen von allen Seiten an.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
-    { title: "Eistunnel", text: "Nur ein schmaler Weg durch ein dunkles Loch führt nach oben.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } },
-    { title: "Langer Höhenanstieg", text: "Die Luft wird dünner und jeder Schritt bleibt.", low: { energy: -2, food: -1 }, high: { energy: -3, food: -2 } }
+    { title: "Ausgesetzter Steilhang", text: "Der Anstieg ist steil, lang und ohne Ausweichmöglichkeit.", low: { energy: -0.15, food: -0.15 }, high: { energy: -0.25, food: -0.20 } },
+    { title: "Wütende Kuhherde", text: "Die Tiere sind nervös und versperren den Aufstieg.", low: { energy: -0.15, food: -0.15 }, high: { energy: -0.25, food: -0.20 } },
+    { title: "Einsturzstelle", text: "Der Pfad ist unterbrochen und muss vorsichtig umgangen werden.", low: { energy: -0.15, food: -0.15 }, high: { energy: -0.25, food: -0.20 } },
+    { title: "Weißer Nebel", text: "Ohne Sicht wird jede Entscheidung schwerer.", low: { energy: -0.15, food: -0.15 }, high: { energy: -0.25, food: -0.20 } },
+    { title: "Gletscherbruch", text: "Die Eisfläche fordert sichere Schritte.", low: { energy: -0.15, food: -0.15 }, high: { energy: -0.25, food: -0.20 } },
+    { title: "Blizzard", text: "Wind und Schnee greifen von allen Seiten an.", low: { energy: -0.15, food: -0.15 }, high: { energy: -0.25, food: -0.20 } },
+    { title: "Eistunnel", text: "Nur ein schmaler Weg durch ein dunkles Loch führt nach oben.", low: { energy: -0.15, food: -0.15 }, high: { energy: -0.25, food: -0.20 } },
+    { title: "Langer Höhenanstieg", text: "Die Luft wird dünner und jeder Schritt bleibt.", low: { energy: -0.15, food: -0.15 }, high: { energy: -0.25, food: -0.20 } }
   ]
 };
 
@@ -184,7 +190,7 @@ const UI_TEXTS = {
     useRopeJoker: "Seilführer-Joker einsetzen",
     continue: "Weiter",
     nextEvent: "Nächstes Ereignis zeigen",
-    directRetreat: "Direkte Umkehr vor dem ersten Ereignis kostet Moral −1.",
+    directRetreat: effect => `Direkte Umkehr vor dem ersten Ereignis kostet ${effect}.`,
     climb: "Besteigen",
     eventProgress: "Das nächste Ereignis wird angezeigt.",
     nextStage: "Nächste Etappe",
@@ -288,7 +294,7 @@ const UI_TEXTS = {
     cardExchange: name => `${name} tauscht die Karte gegen eine neue.`,
     ropeJoker: name => `${name} nutzt den Seilführer-Joker. Noch einmal würfeln.`,
     joker: "Joker",
-    resourceJoker: (name, role, resource) => `${name} setzt den ${role}-${UI_TEXTS.notices.joker} ein: ${resource} +3.`,
+    resourceJoker: (name, role, effect) => `${name} setzt den ${role}-${UI_TEXTS.notices.joker} ein: ${effect}.`,
     depleted: resource => `${resource} ist aufgebraucht.`
   }
 };

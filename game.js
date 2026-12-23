@@ -3,7 +3,12 @@ let state = { screen: "menu" };
 let modal = null;
 let tutorialPointer = null;
 
-const clamp = value => Math.max(0, Math.min(CONFIG.maxValue, value));
+const resourceEffectText = effects => Object.entries(effects)
+  .map(([key, relative]) => {
+    const amount = absoluteResourceValue(relative);
+    return `${RESOURCE_NAMES[key]} ${amount < 0 ? "−" : "+"}${Math.abs(amount)}`;
+  })
+  .join(", ");
 const rollDie = diceMax => 1 + Math.floor(Math.random() * diceMax);
 const riskSuccessFrom = (diceMax = state.diceMax) => Math.ceil(diceMax / 2) + 1;
 const riskOutcomeLabel = () => `1–${riskSuccessFrom() - 1} ${UI_TEXTS.event.badLuck} · ${riskSuccessFrom()}–${state.diceMax} ${UI_TEXTS.event.goodLuck}`;
@@ -13,7 +18,7 @@ const summitEventCount = chapter => {
   if (height < 4200) return 3;
   return 4;
 };
-const summitLowRollMax = diceMax => Math.ceil(diceMax / 2);
+const summitLowRollMax = diceMax => Math.floor(diceMax * 2 / 3);
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[character]);
@@ -92,7 +97,7 @@ function newGame(participants) {
     name: player.name.trim() || state.soloNameSuggestion
   }));
   state = {
-    screen: "game", mode: state.mode, participants: gameParticipants, diceMax, diceMode, resources: { energy: CONFIG.startValue, food: CONFIG.startValue, morale: CONFIG.startValue },
+    screen: "game", mode: state.mode, participants: gameParticipants, diceMax, diceMode, resources: { energy: absoluteResourceValue(CONFIG.startValue), food: absoluteResourceValue(CONFIG.startValue), morale: absoluteResourceValue(CONFIG.startValue) },
     deck: shuffled(CARDS), chapter: 0, eventIndex: 0, phase: "event", currentCard: null,
     result: null, rolling: false, awaitingPhysicalRoll: false, activeRollDiceMax: null, activeRiskSuccessFrom: null, rollInputError: "",
     summitEvents: [], summitEventIndex: 0, currentSummitEvent: null, summitRoll: null, summitRollDiceMax: null, summitCost: null, summitStarted: false,
@@ -143,7 +148,9 @@ function confirmLeader(index = state.leaderIndex) {
 }
 
 function changeResources(effects) {
-  for (const [key, amount] of Object.entries(effects)) state.resources[key] = clamp(state.resources[key] + amount);
+  for (const [key, relative] of Object.entries(effects)) {
+    state.resources[key] = clamp(state.resources[key] + absoluteResourceValue(relative));
+  }
   const depleted = Object.keys(state.resources).find(key => state.resources[key] <= 0);
   if (depleted) {
     state.screen = "end";
@@ -154,7 +161,7 @@ function changeResources(effects) {
 
 function finishEvent(outcome, roll = null, prefix = "") {
   changeResources(outcome.effects);
-  state.result = { roll, copy: `${prefix}${roll ? `${roll} ${UI_TEXTS.event.rolledSuffix}` : ""}${outcome.text}.` };
+  state.result = { roll, copy: `${prefix}${roll ? `${roll} ${UI_TEXTS.event.rolledSuffix}` : ""}${resourceEffectText(outcome.effects)}.` };
   state.rolling = false;
   state.awaitingPhysicalRoll = false;
   state.activeRollDiceMax = null;
@@ -321,7 +328,7 @@ function completeSummit() {
 
 function retreatFromSummit() {
   if (!state.leaderConfirmed || state.resolved) return;
-  const moraleCost = state.summitStarted ? 3 : 1;
+  const moraleCost = state.summitStarted ? CONFIG.summitRetreatCosts.started : CONFIG.summitRetreatCosts.direct;
   changeResources({ morale: -moraleCost });
   if (state.screen === "end") {
     render();
@@ -333,7 +340,7 @@ function retreatFromSummit() {
   state.summitRoll = null;
   state.summitRollDiceMax = null;
   state.summitCost = null;
-  state.result = { roll: null, copy: `${UI_TEXTS.summit.retreatResult} ${RESOURCE_NAMES.morale} −${moraleCost}. ${UI_TEXTS.summit.summitNotCounted}`, summit: true, outcome: "retreated" };
+  state.result = { roll: null, copy: `${UI_TEXTS.summit.retreatResult} ${resourceEffectText({ morale: -moraleCost })}. ${UI_TEXTS.summit.summitNotCounted}`, summit: true, outcome: "retreated" };
   state.resolved = true;
   render();
 }
@@ -374,8 +381,9 @@ function useJoker(roleId) {
   modal = null;
   if (roleId === "cook" || roleId === "morale") {
     const key = roleId === "cook" ? "food" : "morale";
-    changeResources({ [key]: 3 });
-    state.notice = UI_TEXTS.notices.resourceJoker(owner.name, roleFor(roleId).name, RESOURCE_NAMES[key]);
+    const effects = roleFor(roleId).jokerEffect;
+    changeResources(effects);
+    state.notice = UI_TEXTS.notices.resourceJoker(owner.name, roleFor(roleId).name, resourceEffectText(effects));
     render();
   } else if (roleId === "mechanic") {
     finishEvent(state.currentCard.risk.good, null, UI_TEXTS.notices.mechanicJoker);
@@ -445,7 +453,7 @@ function renderEvent() {
   if (state.awaitingPhysicalRoll) actions = `<div class="result-box roll-entry"><p class="result-copy">${UI_TEXTS.event.physicalPrompt} (1–${activeDiceMax}).</p><label for="physical-roll">${UI_TEXTS.event.physicalLabel}</label><input id="physical-roll" type="number" min="1" max="${activeDiceMax}" step="1" inputmode="numeric"><button class="button" data-action="submit-physical-roll">${UI_TEXTS.event.confirmRoll}</button>${state.rollInputError ? `<p class="setup-error" role="alert">${escapeHtml(state.rollInputError)}</p>` : ""}</div>`;
   else if (state.rolling) actions = `<div class="result-box"><div id="die" class="die rolling">⚄</div><p class="result-copy">${UI_TEXTS.event.rolling}</p></div>`;
   else if (state.result) actions = `<div class="result-box"><div class="die">${state.result.roll ?? "✓"}</div><p class="result-copy">${state.result.copy}</p></div><button class="button" data-action="continue">${UI_TEXTS.event.continue}</button>`;
-  else actions = `<div class="event-choices"><button class="choice" data-action="safe"><strong><span>${UI_TEXTS.event.safeLabel}: ${card.safe.label}</span><span>›</span></strong><span>${card.safe.text}</span></button><button class="choice risky" data-action="risk"><strong><span>${UI_TEXTS.event.riskLabel}: 🎲</span><span>${riskOutcomeLabel()}</span></strong><span>${UI_TEXTS.event.riskHint}</span></button></div>`;
+  else actions = `<div class="event-choices"><button class="choice" data-action="safe"><strong><span>${UI_TEXTS.event.safeLabel}: ${card.safe.label}</span><span>›</span></strong><span>${resourceEffectText(card.safe.effects)}</span></button><button class="choice risky" data-action="risk"><strong><span>${UI_TEXTS.event.riskLabel}: 🎲</span><span>${riskOutcomeLabel()}</span></strong><span>${UI_TEXTS.event.riskHint}</span></button></div>`;
   return `<section class="event-card ${state.result ? "compact-result" : ""}">${renderGameScene("ride")}<span class="eyebrow">${UI_TEXTS.event.withLeader} ${escapeHtml(participant.name)} ${UI_TEXTS.event.onTheRoad}</span><h2>${escapeHtml(card.title)}</h2><p>${escapeHtml(card.text)}</p><p class="leader-strip">${escapeHtml(UI_TEXTS.event.roleNeeded(roleFor(state.leadRole)))} · ${UI_TEXTS.event.holdsPhone(participant)}</p>${state.notice ? `<p class="notice">${escapeHtml(state.notice)}</p>` : ""}${actions}</section>${!state.result && !state.rolling && !state.awaitingPhysicalRoll ? `<button class="button text" data-action="jokers">${UI_TEXTS.event.jokers}</button>` : ""}`;
 }
 
@@ -466,7 +474,7 @@ function renderSummit() {
     const cost = state.summitCost;
     const lowRollMax = summitLowRollMax(state.summitRollDiceMax);
     const costLabel = state.summitRoll <= lowRollMax ? UI_TEXTS.summit.lowCost : UI_TEXTS.summit.highCost;
-    actions = `<section class="event-card result-box"><div class="die">${state.summitRoll}</div><h2>${escapeHtml(state.currentSummitEvent.title)}</h2><p>${escapeHtml(state.currentSummitEvent.text)}</p><p class="result-copy">${costLabel}: ${RESOURCE_NAMES.energy} −${Math.abs(cost.energy)}, ${RESOURCE_NAMES.food} −${Math.abs(cost.food)}.</p><div class="game-actions">${canUseJoker("rope") ? `<button class="button secondary" data-action="use-joker" data-value="rope">${UI_TEXTS.summit.useRopeJoker}</button>` : ""}<button class="button" data-action="continue-summit-event">${UI_TEXTS.summit.continue}</button><button class="button secondary" data-action="retreat">${UI_TEXTS.summit.retreat}</button></div></section>`;
+    actions = `<section class="event-card result-box"><div class="die">${state.summitRoll}</div><h2>${escapeHtml(state.currentSummitEvent.title)}</h2><p>${escapeHtml(state.currentSummitEvent.text)}</p><p class="result-copy">${costLabel}: ${resourceEffectText(cost)}.</p><div class="game-actions">${canUseJoker("rope") ? `<button class="button secondary" data-action="use-joker" data-value="rope">${UI_TEXTS.summit.useRopeJoker}</button>` : ""}<button class="button" data-action="continue-summit-event">${UI_TEXTS.summit.continue}</button><button class="button secondary" data-action="retreat">${UI_TEXTS.summit.retreat}</button></div></section>`;
   }
   else if (state.result) {
     const summitResults = {
@@ -478,7 +486,7 @@ function renderSummit() {
     actions = `<section class="event-card result-box summit-result ${state.result.outcome}" aria-label="${summitResult.label}"><span class="summit-result-label">${summitResult.label}</span><div class="die">${state.result.roll ?? summitResult.symbol}</div><p class="result-copy">${state.result.copy}</p></section><button class="button" data-action="continue">${state.chapter === 6 ? UI_TEXTS.summit.finalEvaluation : UI_TEXTS.summit.nextStage}</button>`;
   }
   else if (state.summitStarted) actions = `<p class="summit-note">${UI_TEXTS.summit.eventLabel} ${state.summitEventIndex + 1} ${UI_TEXTS.summit.of} ${eventCount}. ${UI_TEXTS.summit.eventProgress}</p><div class="game-actions"><button class="button" data-action="climb">${UI_TEXTS.summit.nextEvent}</button><button class="button secondary" data-action="retreat">${UI_TEXTS.summit.retreat}</button></div>`;
-  else actions = `<p class="summit-note">${UI_TEXTS.summit.directRetreat}</p><div class="game-actions"><button class="button" data-action="climb">${UI_TEXTS.summit.climb}</button><button class="button secondary" data-action="retreat">${UI_TEXTS.summit.retreat}</button></div>`;
+  else actions = `<p class="summit-note">${UI_TEXTS.summit.directRetreat(resourceEffectText({ morale: -CONFIG.summitRetreatCosts.direct }))}</p><div class="game-actions"><button class="button" data-action="climb">${UI_TEXTS.summit.climb}</button><button class="button secondary" data-action="retreat">${UI_TEXTS.summit.retreat}</button></div>`;
   return `<section class="summit-card">${renderGameScene("climb")}<span class="eyebrow">${UI_TEXTS.summit.withLeader} ${escapeHtml(leader.name)} ${UI_TEXTS.summit.atTheRope}</span><h2>${hill.name}</h2><p>${hill.height} · ${hill.country} · ${hill.difficulty} · ${eventCount} ${UI_TEXTS.summit.eventCount}</p><p>${hill.scene}</p></section><p class="leader-strip">${roleFor(state.leadRole).name} · ${escapeHtml(leader.name)} ${UI_TEXTS.event.holdsPhone}</p>${state.notice ? `<p class="notice">${escapeHtml(state.notice)}</p>` : ""}${actions}${!state.result && !state.rolling && !state.awaitingPhysicalRoll && !state.currentSummitEvent ? `<button class="button text" data-action="jokers">${UI_TEXTS.event.jokers}</button>` : ""}`;
 }
 
@@ -537,7 +545,8 @@ function renderJokersModal() {
     const used = state.usedJokers[role.id];
     const available = canUseJoker(role.id);
     const label = used ? UI_TEXTS.jokers.used : !owner ? UI_TEXTS.jokers.unoccupied : available ? UI_TEXTS.jokers.available : UI_TEXTS.jokers.unavailable;
-    return `<div class="joker-item"><strong>${role.name}${owner ? ` · ${escapeHtml(owner.name)}` : ""}</strong><p>${role.joker}</p><button class="button secondary" data-action="use-joker" data-value="${role.id}" ${available ? "" : "disabled"}>${label}</button></div>`;
+    const jokerText = role.jokerEffect ? resourceEffectText(role.jokerEffect) : role.joker;
+    return `<div class="joker-item"><strong>${role.name}${owner ? ` · ${escapeHtml(owner.name)}` : ""}</strong><p>${jokerText}</p><button class="button secondary" data-action="use-joker" data-value="${role.id}" ${available ? "" : "disabled"}>${label}</button></div>`;
   }).join("");
   return `<div class="modal-backdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><div><span class="eyebrow">${UI_TEXTS.jokers.eyebrow}</span><h2 id="modal-title">${UI_TEXTS.jokers.title}</h2></div><button class="icon-button" data-action="close-modal" aria-label="${UI_TEXTS.jokers.close}">×</button></div><div class="joker-list">${items}</div></section></div>`;
 }

@@ -79,9 +79,9 @@ test("summit results show success and retreat distinctly", async ({ page }) => {
   await spiel.gipfelBesteigen(1);
   await expect(page.locator(".summit-result.success")).toContainText("Gipfel geschafft!");
   await expect.poll(() => spiel.ressourcen()).toEqual({
-    energie: 3,
-    proviant: 4,
-    moral: 9
+    energie: 26,
+    proviant: 17,
+    moral: 42
   });
 
   await spiel.gipfelWeiter();
@@ -113,20 +113,27 @@ test("summit events use low and high costs from a single die", async ({ page }) 
   await page.getByRole("button", { name: "Würfeln" }).click();
   await page.locator("#physical-roll").fill("3");
   await page.getByRole("button", { name: "Ergebnis bestätigen" }).click();
-  await expect(page.locator(".result-copy")).toContainText("Niedrige Kosten: Energie −2, Proviant −1.");
+  await expect(page.locator(".result-copy")).toContainText("Niedrige Kosten: Energie −5, Proviant −5.");
 
   await page.getByRole("button", { name: "Weiter", exact: true }).click();
   await expect.poll(() => spiel.ressourcen()).toEqual({
-    energie: 7,
-    proviant: 6,
-    moral: 9
+    energie: 36,
+    proviant: 27,
+    moral: 42
   });
 
   await page.locator('[data-action="climb"]').click();
   await page.getByRole("button", { name: "Würfeln" }).click();
   await page.locator("#physical-roll").fill("4");
   await page.getByRole("button", { name: "Ergebnis bestätigen" }).click();
-  await expect(page.locator(".result-copy")).toContainText("Hohe Kosten: Energie −3, Proviant −2.");
+  await expect(page.locator(".result-copy")).toContainText("Niedrige Kosten: Energie −5, Proviant −5.");
+
+  await page.getByRole("button", { name: "Weiter", exact: true }).click();
+  await page.locator('[data-action="climb"]').click();
+  await page.getByRole("button", { name: "Würfeln" }).click();
+  await page.locator("#physical-roll").fill("5");
+  await page.getByRole("button", { name: "Ergebnis bestätigen" }).click();
+  await expect(page.locator(".result-copy")).toContainText("Hohe Kosten: Energie −9, Proviant −7.");
 });
 
 test("retreat after starting a summit costs three morale", async ({ page }) => {
@@ -146,11 +153,11 @@ test("retreat after starting a summit costs three morale", async ({ page }) => {
   await page.getByRole("button", { name: "Ergebnis bestätigen" }).click();
   await page.getByRole("button", { name: "Umkehren" }).click();
 
-  await expect(page.locator(".summit-result.retreated")).toContainText("Moral −3");
+  await expect(page.locator(".summit-result.retreated")).toContainText("Moral −14");
   await expect.poll(() => spiel.ressourcen()).toEqual({
-    energie: 9,
-    proviant: 7,
-    moral: 6
+    energie: 41,
+    proviant: 32,
+    moral: 28
   });
 });
 
@@ -167,11 +174,11 @@ test("direct retreat before the first event costs one morale", async ({ page }) 
   await spiel.führungÜbernehmen();
   await page.getByRole("button", { name: "Umkehren" }).click();
 
-  await expect(page.locator(".summit-result.retreated")).toContainText("Moral −1");
+  await expect(page.locator(".summit-result.retreated")).toContainText("Moral −5");
   await expect.poll(() => spiel.ressourcen()).toEqual({
-    energie: 9,
-    proviant: 7,
-    moral: 8
+    energie: 41,
+    proviant: 32,
+    moral: 37
   });
 });
 
@@ -203,6 +210,6 @@ test("early finish", async ({ page }) => {
   }
 
   await expect(page.locator(".end-screen")).toBeVisible();
-  await expect(page.getByText("Moral ist aufgebraucht.")).toBeVisible();
+  await expect(page.getByText("Energie ist aufgebraucht.")).toBeVisible();
   await expect(page.locator(".end-stat").filter({ hasText: "Erreichte Gipfel" }).locator("strong")).toHaveText("0 / 7");
 });
