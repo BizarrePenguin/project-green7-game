@@ -18,12 +18,12 @@ const CONFIG = {
 };
 
 // Würfel
-const DICE_MIN = 4;
-const DICE_MAX_LIMIT = 100;
+const DICE_MIN = 2;
+const DICE_MAX_LIMIT = 20;
 
 // Anleitung
 const TUTORIAL = [
-  ["Sieben Gipfel", "Ihr reist als Team durch sieben Alpenländer. Vor dem Start wählt ihr Würfelgröße (D4, D6, ..., D20) und Würfelart (analog/digital). Während der Tour könnt ihr sie über das Zahnrad ändern."],
+  ["Sieben Gipfel", `Ihr reist als Team durch sieben Alpenländer. Vor dem Start wählt ihr Würfelgröße (D${DICE_MIN} bis D${DICE_MAX_LIMIT}) und Würfelart (analog/digital). Während der Tour könnt ihr sie über das Zahnrad ändern.`],
   ["Drei gemeinsame Werte", "Energie, Proviant und Moral werden von allen geteilt. Sinkt eines davon auf 0, endet die Tour sofort."],
   ["Unterwegs", "Auf den Rad-Etappen zwischen den Gipfeln geschehen verschiedene Ereignisse. Bei jedem Ereignis besprecht ihr die sichere oder die riskante Option. Bei einem analogen Würfel tragt ihr das Ergebnis ein, bei einem digitalen Würfel würfelt das Spiel für euch. Die Ereignisse beeinflussen eure Ressourcen."],
   ["Rollen und Joker", "Jede Person wählt eine Rolle. Passend zur Rolle führt die Person das Ereignis an und würfelt. Jede Rolle hat einen Joker, den ihr einmal pro Tour einsetzen könnt."],
