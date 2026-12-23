@@ -12,7 +12,6 @@ test("Ein neues Team kann eine Tour starten", async ({ page }) => {
   await spiel.öffnen();
   await spiel.neuesSpiel(team);
 
-  await expect(page.locator(".chapter-name")).toHaveText("Gran Paradiso");
   await expect(page.locator(".leader-card h2")).toHaveText("Passstraße, endlich!");
   await expect(page.getByText("Navigator ist heute nicht dabei.")).toHaveCount(0);
 });
@@ -28,6 +27,33 @@ test("Eine Person kann eine Tour im Solo-Modus starten", async ({ page }) => {
   await page.locator('button[data-action="jokers"].button.text').click();
   await expect(page.locator(".joker-item").filter({ hasText: "Koch · Anna" })).toBeVisible();
   await expect(page.locator(".joker-item").filter({ hasText: "Mechaniker" }).getByRole("button", { name: "Rolle unbesetzt" })).toBeVisible();
+});
+
+test("Statusleisten-Kästchen sind gleich breit und vertikal zentriert", async ({ page }) => {
+  const spiel = new Spiel(page);
+  await spiel.öffnen();
+  await spiel.neuesSoloSpiel("Anna");
+
+  const layout = await page.evaluate(() => {
+    const boxes = [...document.querySelectorAll(".game-top .stat, .summit-counter")];
+    const widths = boxes.map(box => box.getBoundingClientRect().width);
+    const resourceCenters = [...document.querySelectorAll(".game-top .stat")].map(stat => {
+      const rect = stat.getBoundingClientRect();
+      const style = getComputedStyle(stat);
+      const contentTop = rect.top + stat.clientTop + parseFloat(style.paddingTop);
+      const contentHeight = stat.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+      const contentCenter = contentTop + contentHeight / 2;
+      const head = stat.querySelector(".stat-head").getBoundingClientRect();
+      const meter = stat.querySelector(".meter").getBoundingClientRect();
+      return { contentCenter, contentGroupCenter: (head.top + meter.bottom) / 2 };
+    });
+    return { widths, resourceCenters };
+  });
+
+  expect(Math.max(...layout.widths) - Math.min(...layout.widths)).toBeLessThanOrEqual(1);
+  for (const { contentCenter, contentGroupCenter } of layout.resourceCenters) {
+    expect(Math.abs(contentCenter - contentGroupCenter)).toBeLessThanOrEqual(1);
+  }
 });
 
 test("Im Solo-Modus ist der vorgeschlagene Name optional", async ({ page }) => {

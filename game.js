@@ -482,7 +482,6 @@ function renderSummit() {
 }
 
 function renderGame() {
-  const hill = CONFIG.chapters[state.chapter];
   const eventStep = state.phase === "event"
     ? state.eventIndex + (state.resolved ? 1 : 0)
     : CONFIG.cardsPerChapter;
@@ -500,7 +499,7 @@ function renderGame() {
     return `<span class="route-stop ${status}" aria-label="${escapeHtml(chapter.name)}${statusLabel}" title="${escapeHtml(chapter.name)}"><i>${symbol}</i><small>${chapter.code}</small></span>`;
   }).join("");
   const content = state.leaderConfirmed ? (state.phase === "event" ? renderEvent() : renderSummit()) : renderLeaderPrompt();
-  return shell(`<main class="game-screen"><div class="game-top"><div class="chapter-heading"><h1 class="chapter-name">${hill.name}</h1><span class="chapter-height">${hill.height}</span></div>${resourceMarkup()}<div class="summit-counter"><b>${state.summits}</b><span>${UI_TEXTS.route.summitLabel}</span></div></div>
+  return shell(`<main class="game-screen"><div class="game-top">${resourceMarkup()}<div class="summit-counter"><b>${state.summits}</b><span>${UI_TEXTS.route.summitLabel}</span></div></div>
     <div class="game-content">${content}</div>
     <section class="journey-panel" aria-label="${UI_TEXTS.route.progressAria}">
       <div class="journey-route"><div class="route-track"><i style="width:${progressPercent}%"></i></div><div class="route-stops">${startStop}${routeStops}</div></div>

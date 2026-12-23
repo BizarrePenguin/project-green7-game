@@ -101,11 +101,8 @@ h1 { font-weight: 900; text-transform: uppercase; color: var(--deep-pine); }
 .setup-error { min-height: 14px; color: var(--coral); font-size: 10px; font-weight: 700; }
 .setup-footer { margin-top: auto; display: grid; gap: 6px; padding-top: 3px; }
 .game-screen { gap: 8px; padding: 3px 0 6px; }
-.game-top { --top-box-size: 44px; --top-box-width: 68px; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; min-height: 52px; }
-.chapter-heading { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
-.chapter-name { font-size: clamp(18px, 5vw, 24px); line-height: 1.05; }
-.chapter-height { color: var(--muted); font-size: 11px; font-weight: 900; white-space: nowrap; }
-.summit-counter { display: flex; align-items: center; justify-content: center; gap: 5px; width: var(--top-box-width); height: var(--top-box-size); border: 3px solid var(--ink); background: var(--sun); box-shadow: 3px 3px 0 var(--ink); }
+.game-top { --top-box-size: 44px; --top-gap: 8px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center; gap: var(--top-gap); min-height: 52px; }
+.summit-counter { display: flex; align-items: center; justify-content: center; gap: 5px; width: 100%; height: var(--top-box-size); border: 3px solid var(--ink); background: var(--sun); box-shadow: 3px 3px 0 var(--ink); }
 .summit-counter b { font-size: 20px; line-height: 1; }
 .summit-counter span { font-size: 7px; font-weight: 900; }
 .game-content { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; background: var(--panel); border: 3px solid var(--ink); box-shadow: var(--pixel-shadow); padding: 12px; }
@@ -127,9 +124,9 @@ h1 { font-weight: 900; text-transform: uppercase; color: var(--deep-pine); }
 .route-stop.current i { background: var(--sun); animation: pixel-pulse 1s steps(2, end) infinite; }
 @keyframes pixel-pulse { 50% { transform: translateY(-2px); } }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.game-top .stats { width: calc(var(--top-box-width) * 3 + 8px); height: var(--top-box-size); grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.game-top .stats { grid-column: span 3; width: 100%; height: var(--top-box-size); grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--top-gap); }
 .stat { padding: 6px 7px; border: 2px solid var(--ink); background: var(--panel); box-shadow: 2px 2px 0 var(--ink); }
-.game-top .stat { min-width: 0; padding: 3px 5px; box-shadow: 1px 1px 0 var(--ink); }
+.game-top .stat { display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 3px 5px; box-shadow: 1px 1px 0 var(--ink); }
 .stat-head { display: flex; justify-content: center; align-items: baseline; gap: 3px; font-size: 8px; font-weight: 900; text-align: center; text-transform: uppercase; }
 .stat-num { font-size: 16px; line-height: 1; }
 .game-top .stat-num { font-size: 12px; }
@@ -199,10 +196,7 @@ h1 { font-weight: 900; text-transform: uppercase; color: var(--deep-pine); }
 
 @media (max-width: 380px) {
   #app { padding-left: 10px; padding-right: 10px; }
-  .game-top { --top-box-size: 42px; --top-box-width: 52px; gap: 6px; }
-  .chapter-heading { flex-wrap: wrap; gap: 2px 6px; }
-  .chapter-name { font-size: 18px; }
-  .chapter-height { font-size: 10px; }
+  .game-top { --top-box-size: 42px; --top-gap: 6px; }
   .journey-panel { padding: 7px; }
   .route-stop i { width: 22px; height: 22px; }
   .route-track { top: 18px; }
