@@ -40,7 +40,7 @@ test("Der aktuelle Spielstand wird nach einem Reload fortgesetzt", async ({ page
   await expect(page.locator(".result-copy")).toContainText("Sicher gewählt");
   await expect.poll(() => spiel.ressourcen()).toEqual({
     energie: 32,
-    proviant: 27,
+    proviant: 30,
     moral: 32
   });
 });
@@ -109,10 +109,10 @@ test("Eine sichere Entscheidung verändert nur den erwarteten Wert", async ({ pa
   await spiel.führungÜbernehmen();
   await spiel.sichereEntscheidung();
 
-  await expect(page.locator(".result-copy")).toContainText("Proviant −5");
+  await expect(page.locator(".result-copy")).toContainText("Proviant −2");
   await expect.poll(() => spiel.ressourcen()).toEqual({
     energie: 32,
-    proviant: 27,
+    proviant: 30,
     moral: 32
   });
 });
@@ -125,10 +125,10 @@ test("Ein riskantes Ereignis kann mit einem bestimmten Würfel schlecht ausgehen
   await spiel.riskanteEntscheidung();
 
   await expect(page.locator(".result-copy")).toContainText("1 gewürfelt");
-  await expect(page.locator(".result-copy")).toContainText("Energie −10");
+  await expect(page.locator(".result-copy")).toContainText("Proviant −10");
   await expect.poll(() => spiel.ressourcen()).toEqual({
-    energie: 22,
-    proviant: 32,
+    energie: 32,
+    proviant: 22,
     moral: 32
   });
 });

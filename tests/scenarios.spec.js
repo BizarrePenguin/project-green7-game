@@ -9,6 +9,32 @@ const vollständigesTeam = [
   { name: "Erik", role: "navigator" }
 ];
 
+test("ride events keep one resource type and safe losses stay at two points", async ({ page }) => {
+  const spiel = new Spiel(page);
+  await spiel.öffnen();
+
+  const cards = await page.evaluate(() => CARDS.map(card => ({
+    resource: card.resource,
+    safe: card.safe.effects,
+    good: card.risk.good.effects,
+    bad: card.risk.bad.effects
+  })));
+
+  const resourceCounts = cards.reduce((counts, card) => {
+    counts[card.resource] = (counts[card.resource] ?? 0) + 1;
+    return counts;
+  }, {});
+  expect(resourceCounts).toEqual({ food: 9, energy: 12, morale: 3 });
+
+  for (const card of cards) {
+    for (const effects of [card.safe, card.good, card.bad]) {
+      expect(Object.keys(effects)).toEqual([card.resource]);
+    }
+    const safeLoss = card.safe[card.resource];
+    if (safeLoss < 0) expect(Math.floor(-safeLoss * 42)).toBeLessThanOrEqual(2);
+  }
+});
+
 test("summit profiles show difficulty and event count", async ({ page }) => {
   const spiel = new Spiel(page);
   await spiel.öffnen();
@@ -80,7 +106,7 @@ test("summit results show success and retreat distinctly", async ({ page }) => {
   await expect(page.locator(".summit-result.success")).toContainText("Gipfel geschafft!");
   await expect.poll(() => spiel.ressourcen()).toEqual({
     energie: 26,
-    proviant: 17,
+    proviant: 21,
     moral: 42
   });
 
@@ -118,8 +144,8 @@ test("summit events use low and high costs from a single die", async ({ page }) 
   await page.getByRole("button", { name: "Weiter", exact: true }).click();
   await expect.poll(() => spiel.ressourcen()).toEqual({
     energie: 36,
-    proviant: 27,
-    moral: 42
+    proviant: 31,
+    moral: 41
   });
 
   await page.locator('[data-action="climb"]').click();
@@ -156,8 +182,8 @@ test("retreat after starting a summit costs three morale", async ({ page }) => {
   await expect(page.locator(".summit-result.retreated")).toContainText("Moral −14");
   await expect.poll(() => spiel.ressourcen()).toEqual({
     energie: 41,
-    proviant: 32,
-    moral: 28
+    proviant: 36,
+    moral: 27
   });
 });
 
@@ -177,8 +203,8 @@ test("direct retreat before the first event costs one morale", async ({ page }) 
   await expect(page.locator(".summit-result.retreated")).toContainText("Moral −5");
   await expect.poll(() => spiel.ressourcen()).toEqual({
     energie: 41,
-    proviant: 32,
-    moral: 37
+    proviant: 36,
+    moral: 36
   });
 });
 
@@ -186,13 +212,13 @@ test("direct retreat before the first event costs one morale", async ({ page }) 
 test("early finish", async ({ page }) => {
   const spiel = new Spiel(page);
   await spiel.öffnen();
-  await spiel.neuesSpiel(vollständigesTeam);
+  await spiel.neuesSpiel(vollständigesTeam, 6, "physical");
 
   let tourBeendet = false;
   for (let kapitel = 0; kapitel < 7; kapitel++) {
     for (let ereignis = 0; ereignis < 3; ereignis++) {
       await spiel.führungÜbernehmen();
-      await spiel.sichereEntscheidung();
+      await spiel.riskanteEntscheidung(1);
 
       if (await page.locator(".end-screen").count()) {
         tourBeendet = true;
