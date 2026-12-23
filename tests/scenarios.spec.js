@@ -24,7 +24,7 @@ test("ride events keep one resource type and safe losses stay at two points", as
     counts[card.resource] = (counts[card.resource] ?? 0) + 1;
     return counts;
   }, {});
-  expect(resourceCounts).toEqual({ food: 9, energy: 12, morale: 3 });
+  expect(resourceCounts).toEqual({ food: 12, energy: 12, morale: 3 });
 
   for (const card of cards) {
     for (const effects of [card.safe, card.good, card.bad]) {
@@ -105,8 +105,8 @@ test("summit results show success and retreat distinctly", async ({ page }) => {
   await spiel.gipfelBesteigen(1);
   await expect(page.locator(".summit-result.success")).toContainText("Gipfel geschafft!");
   await expect.poll(() => spiel.ressourcen()).toEqual({
-    energie: 26,
-    proviant: 21,
+    energie: 17,
+    proviant: 27,
     moral: 42
   });
 
@@ -143,9 +143,9 @@ test("summit events use low and high costs from a single die", async ({ page }) 
 
   await page.getByRole("button", { name: "Weiter", exact: true }).click();
   await expect.poll(() => spiel.ressourcen()).toEqual({
-    energie: 36,
-    proviant: 31,
-    moral: 41
+    energie: 27,
+    proviant: 37,
+    moral: 32
   });
 
   await page.locator('[data-action="climb"]').click();
@@ -181,9 +181,9 @@ test("retreat after starting a summit costs three morale", async ({ page }) => {
 
   await expect(page.locator(".summit-result.retreated")).toContainText("Moral −14");
   await expect.poll(() => spiel.ressourcen()).toEqual({
-    energie: 41,
-    proviant: 36,
-    moral: 27
+    energie: 32,
+    proviant: 42,
+    moral: 18
   });
 });
 
@@ -202,13 +202,13 @@ test("direct retreat before the first event costs one morale", async ({ page }) 
 
   await expect(page.locator(".summit-result.retreated")).toContainText("Moral −5");
   await expect.poll(() => spiel.ressourcen()).toEqual({
-    energie: 41,
-    proviant: 36,
-    moral: 36
+    energie: 32,
+    proviant: 42,
+    moral: 27
   });
 });
 
-// Die Tour endet vorzeitig, wenn die Energie aufgebraucht ist
+// Die Tour endet vorzeitig, wenn der Proviant aufgebraucht ist
 test("early finish", async ({ page }) => {
   const spiel = new Spiel(page);
   await spiel.öffnen();
@@ -236,7 +236,7 @@ test("early finish", async ({ page }) => {
   }
 
   await expect(page.locator(".end-screen")).toBeVisible();
-  await expect(page.getByText("Energie ist aufgebraucht.")).toBeVisible();
+  await expect(page.getByText("Proviant ist aufgebraucht.")).toBeVisible();
   await expect(page.locator(".end-stat").filter({ hasText: "Erreichte Gipfel" }).locator("strong")).toHaveText("0 / 7");
   await page.getByRole("button", { name: "Zum Menü" }).click();
   await page.getByRole("button", { name: "Vergangene Spiele" }).click();
