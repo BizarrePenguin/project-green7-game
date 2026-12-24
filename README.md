@@ -74,3 +74,4 @@ PW_SLOW_MO=750 npm run test:headed
 - [`tests/scenarios.spec.js`](tests/scenarios.spec.js): complete tours, including all peaks, retreats, and early endings.
 - [`tests/helpers/game.js`](tests/helpers/game.js): reusable game actions.
 - `README.md`: project overview and play instructions.
+- [`assets/*`]: various assets like icons, graphics for scene animations etc.
