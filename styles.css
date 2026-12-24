@@ -69,15 +69,29 @@ h1, h2, h3, p { margin: 0; }
 .climb-art .c-layer { position: absolute; top: 0; left: 50%; max-width: none; width: calc(var(--u) * 480); height: calc(var(--u) * 90);
   transform: translateX(-50%); pointer-events: none; }
 .climb-art .c-far-track { top: calc(var(--u) * 10); width: calc(var(--u) * 1800); height: calc(var(--u) * 112.5);
-  display: flex; will-change: transform; animation: climb-slide-track 64s linear infinite; }
+  display: flex; will-change: transform; animation: climb-slide-track 96s linear infinite; }
 .climb-art .c-far-track img { flex: 0 0 33.333333%; width: 33.333333%; height: 100%; max-width: none; object-fit: fill; }
-.climb-art .c-rocks, .climb-art .c-snow { height: calc(var(--u) * 150); }
+.climb-art .c-snow-track { width: calc(var(--u) * 1440); height: calc(var(--u) * 150);
+  display: flex; will-change: transform; animation: climb-snow-wave 22s ease-in-out infinite; }
+.climb-art .c-snow-track img { flex: 0 0 33.333333%; width: 33.333333%; height: 100%; max-width: none; object-fit: fill; }
+.climb-art .c-snow-far { top: 0; opacity: .35; animation-duration: 34s; animation-delay: -11s; }
+.climb-art .c-snow-mid { top: calc(var(--u) * 8); opacity: .62; animation-duration: 22s; animation-delay: -7s; }
+.climb-art .c-snow-near { top: calc(var(--u) * 16); opacity: .9; animation-duration: 14s; animation-delay: -3s; }
+.climb-art .c-rocks { height: calc(var(--u) * 150); }
 .climb-art .c-rocks { z-index: 4; }
 .climb-art .c-slope { z-index: 3; }
 .climb-art .c-climber { z-index: 5; animation: climb-climber-a .8s steps(1) infinite; }
 .climb-art .c-climber-b { opacity: 0; animation-name: climb-climber-b; }
 .climb-art .hero-label { z-index: 6; }
 @keyframes climb-slide-track { from { transform: translateX(-50%); } to { transform: translateX(calc(-50% - 33.333333%)); } }
+@keyframes climb-snow-wave {
+  0% { transform: translateX(-50%); }
+  20% { transform: translateX(calc(-50% - 8%)); }
+  40% { transform: translateX(calc(-50% - 20%)); }
+  55% { transform: translateX(calc(-50% - 12%)); }
+  75% { transform: translateX(calc(-50% - 28%)); }
+  100% { transform: translateX(calc(-50% - 33.333333%)); }
+}
 @keyframes climb-climber-a { 50% { opacity: 0; } }
 @keyframes climb-climber-b { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
 .hero-label { position: absolute; bottom: 9px; left: 9px; padding: 6px 8px; background: var(--sun); color: var(--ink); border: 3px solid var(--ink); font-size: 9px; letter-spacing: .06em; font-weight: 900; }
