@@ -1,6 +1,7 @@
 const app = document.querySelector("#app");
 const ACTIVE_COOKIE_PREFIX = "green7.active.";
 const HISTORY_COOKIE_PREFIX = "green7.history.";
+const LAST_DIFFICULTY_PREFIX = "green7.difficulty.";
 const COOKIE_CHUNK_SIZE = 3000;
 const HISTORY_LIMIT = 30;
 
@@ -72,11 +73,25 @@ function readStoredJson(prefix, label) {
 function normalizeRestoredSession(session) {
   if (!session || typeof session !== "object" || !["game", "end"].includes(session.screen)) return null;
   if (!Array.isArray(session.participants) || !session.resources) return null;
+  if (!validDifficulty(session.difficulty)) session.difficulty = lastDifficulty ?? defaultDifficulty();
   if (session.rolling) {
     session.rolling = false;
     session.result = null;
   }
   return session;
+}
+
+function difficultyNames() {
+  return Object.keys(CONFIG.difficultyScale);
+}
+
+function defaultDifficulty() {
+  const names = difficultyNames();
+  return names[Math.floor(names.length / 2)];
+}
+
+function validDifficulty(name) {
+  return typeof name === "string" && Object.hasOwn(CONFIG.difficultyScale, name);
 }
 
 function createSessionId() {
@@ -137,15 +152,19 @@ function persistCurrentState() {
   }
 }
 
+let lastDifficulty = readStoredJson(LAST_DIFFICULTY_PREFIX, "Schwierigkeit");
+if (!validDifficulty(lastDifficulty)) lastDifficulty = null;
 let activeSession = normalizeRestoredSession(readStoredJson(ACTIVE_COOKIE_PREFIX, "Spielstand"));
 let history = readHistory();
 let state = activeSession ?? { screen: "menu" };
+let gameConfig = state.screen === "game" || state.screen === "end"
+  ? createGameConfig(state.difficulty)
+  : null;
 let modal = null;
 let tutorialPointer = null;
 
 const resourceEffectText = effects => Object.entries(effects)
-  .map(([key, relative]) => {
-    const amount = absoluteResourceValue(relative);
+  .map(([key, amount]) => {
     return `${RESOURCE_NAMES[key]} ${amount < 0 ? "−" : "+"}${Math.abs(amount)}`;
   })
   .join(", ");
@@ -173,7 +192,7 @@ function shuffled(items) {
   return result;
 }
 
-function roleFor(roleId) { return ROLES.find(role => role.id === roleId); }
+function roleFor(roleId) { return (gameConfig?.roles ?? ROLES).find(role => role.id === roleId); }
 function roleOwnerIndex(roleId) { return state.participants.findIndex(player => player.role === roleId); }
 function suggestedSoloName() {
   return CONFIG.soloNames[Math.floor(Math.random() * CONFIG.soloNames.length)];
@@ -214,7 +233,8 @@ function openSetup() {
     participants,
     soloNameSuggestion,
     diceMax: state.diceMax ?? 6,
-    diceMode: state.diceMode ?? "digital"
+    diceMode: state.diceMode ?? "digital",
+    difficulty: validDifficulty(state.difficulty) ? state.difficulty : lastDifficulty ?? defaultDifficulty()
   };
   if (mode === "solo") state.participants.length = 1;
   while (state.participants.length < state.playerCount) state.participants.push({ name: "", role: "" });
@@ -231,18 +251,21 @@ function openDiceSettings() {
 }
 
 function newGame(participants) {
-  const { diceMax, diceMode } = state;
+  const { diceMax, diceMode, difficulty } = state;
+  lastDifficulty = difficulty;
+  writeCookieChunks(LAST_DIFFICULTY_PREFIX, difficulty);
+  gameConfig = createGameConfig(difficulty);
   const gameParticipants = participants.map(player => ({
     ...player,
     name: player.name.trim() || state.soloNameSuggestion
   }));
   state = {
-    screen: "game", sessionId: createSessionId(), startedAt: new Date().toISOString(), mode: state.mode, participants: gameParticipants, diceMax, diceMode, resources: { energy: absoluteResourceValue(CONFIG.startValue), food: absoluteResourceValue(CONFIG.startValue), morale: absoluteResourceValue(CONFIG.startValue) },
-    deck: shuffled(CARDS), chapter: 0, eventIndex: 0, phase: "event", currentCard: null,
+    screen: "game", sessionId: createSessionId(), startedAt: new Date().toISOString(), mode: state.mode, participants: gameParticipants, diceMax, diceMode, difficulty, resources: { energy: gameConfig.startValue, food: gameConfig.startValue, morale: gameConfig.startValue },
+    deck: shuffled(gameConfig.cards), chapter: 0, eventIndex: 0, phase: "event", currentCard: null,
     result: null, rolling: false, awaitingPhysicalRoll: false, activeRollDiceMax: null, activeRiskSuccessFrom: null, rollInputError: "",
     summitEvents: [], summitEventIndex: 0, currentSummitEvent: null, summitRoll: null, summitRollDiceMax: null, summitCost: null, summitStarted: false,
     summits: 0, chaptersCompleted: 0, chapterOutcomes: [], resolved: false, leaderConfirmed: false,
-    leaderIndex: -1, leadHistory: [], usedJokers: Object.fromEntries(ROLES.map(role => [role.id, false])), notice: ""
+    leaderIndex: -1, leadHistory: [], usedJokers: Object.fromEntries(gameConfig.roles.map(role => [role.id, false])), notice: ""
   };
   modal = null;
   drawCard();
@@ -288,8 +311,8 @@ function confirmLeader(index = state.leaderIndex) {
 }
 
 function changeResources(effects) {
-  for (const [key, relative] of Object.entries(effects)) {
-    state.resources[key] = clamp(state.resources[key] + absoluteResourceValue(relative));
+  for (const [key, amount] of Object.entries(effects)) {
+    state.resources[key] = clamp(state.resources[key] + amount, gameConfig.maxValue);
   }
   const depleted = Object.keys(state.resources).find(key => state.resources[key] <= 0);
   if (depleted) {
@@ -351,7 +374,7 @@ function beginSummit() {
   state.awaitingPhysicalRoll = false;
   state.activeRollDiceMax = null;
   state.activeRiskSuccessFrom = null;
-  state.summitEvents = shuffled(SUMMIT_EVENTS[CONFIG.chapters[state.chapter].difficulty]).slice(0, summitEventCount(state.chapter));
+  state.summitEvents = shuffled(gameConfig.summitEvents[CONFIG.chapters[state.chapter].difficulty]).slice(0, summitEventCount(state.chapter));
   state.summitEventIndex = 0;
   state.currentSummitEvent = null;
   state.summitRoll = null;
@@ -455,7 +478,7 @@ function completeSummit() {
   state.summits++;
   state.chaptersCompleted = state.chapter + 1;
   state.chapterOutcomes[state.chapter] = "success";
-  state.resources.morale = CONFIG.maxValue;
+  state.resources.morale = gameConfig.maxValue;
   state.result = {
     roll: null,
     copy: UI_TEXTS.summit.summitReached,
@@ -468,7 +491,7 @@ function completeSummit() {
 
 function retreatFromSummit() {
   if (!state.leaderConfirmed || state.resolved) return;
-  const moraleCost = state.summitStarted ? CONFIG.summitRetreatCosts.started : CONFIG.summitRetreatCosts.direct;
+  const moraleCost = state.summitStarted ? gameConfig.summitRetreatCosts.started : gameConfig.summitRetreatCosts.direct;
   changeResources({ morale: -moraleCost });
   if (state.screen === "end") {
     render();
@@ -506,8 +529,8 @@ function advance() {
 
 function canUseJoker(roleId) {
   if (state.screen !== "game" || state.usedJokers[roleId] || roleOwnerIndex(roleId) < 0) return false;
-  if (roleId === "cook") return state.resources.food < CONFIG.maxValue;
-  if (roleId === "morale") return state.resources.morale < CONFIG.maxValue;
+  if (roleId === "cook") return state.resources.food < gameConfig.maxValue;
+  if (roleId === "morale") return state.resources.morale < gameConfig.maxValue;
   if (roleId === "mechanic") return state.phase === "event" && state.leaderConfirmed && !state.resolved && !state.rolling && !state.awaitingPhysicalRoll;
   if (roleId === "navigator") return state.phase === "event" && (state.mode === "solo" || !state.leaderConfirmed) && !state.resolved && state.deck.length > 0;
   if (roleId === "rope") return state.phase === "summit" && state.currentSummitEvent !== null && !state.resolved;
@@ -553,10 +576,14 @@ function renderSetup() {
     const roleConfig = `<label for="player-role-${index}">${UI_TEXTS.setup.roleLabel}</label><select id="player-role-${index}" data-player-role="${index}"><option value="">${UI_TEXTS.setup.rolePlaceholder}</option>${ROLES.map(role => { const taken = state.participants.some((other, otherIndex) => otherIndex !== index && other.role === role.id); return `<option value="${role.id}" ${player.role === role.id ? "selected" : ""} ${taken ? "disabled" : ""}>${role.name}${taken ? ` · ${UI_TEXTS.setup.roleAssigned}` : ""}</option>`; }).join("")}</select><span class="role-description">${player.role ? escapeHtml(roleFor(player.role).text) : ""}</span>`;
     return `<div class="player-config"><label for="player-name-${index}">${UI_TEXTS.setup.nameLabel}</label><input id="player-name-${index}" data-player-name="${index}" maxlength="18" autocomplete="name" placeholder="${UI_TEXTS.setup.namePlaceholder}" value="${escapeHtml(player.name)}">${roleConfig}</div>`;
   }).join("");
+  const difficultyButtons = difficultyNames().map(name =>
+    `<button class="segment" data-action="difficulty" data-value="${escapeHtml(name)}" aria-pressed="${state.difficulty === name}">${escapeHtml(name)}</button>`
+  ).join("");
   return shell(`<main class="setup-screen"><span class="eyebrow">${UI_TEXTS.setup.eyebrow}</span><h1 class="section-title">${UI_TEXTS.setup.title}</h1><p class="section-copy">${UI_TEXTS.setup.copy}</p>
     <section class="setup-group"><h2 class="setup-group-title">${UI_TEXTS.setup.modeTitle}</h2><p class="section-copy">${UI_TEXTS.setup.modeCopy}</p><div class="segmented" aria-label="${UI_TEXTS.setup.modeTitle}"><button class="segment" data-action="mode" data-value="team" aria-pressed="${state.mode === "team"}">${UI_TEXTS.setup.team}</button><button class="segment" data-action="mode" data-value="solo" aria-pressed="${state.mode === "solo"}">${UI_TEXTS.setup.solo}</button></div></section>
     <section class="setup-group"><h2 class="setup-group-title">${state.mode === "solo" ? UI_TEXTS.setup.solo : UI_TEXTS.setup.teamTitle}</h2><p class="section-copy">${state.mode === "solo" ? UI_TEXTS.setup.soloCopy : UI_TEXTS.setup.teamCopy}</p>${state.mode === "team" ? `<div class="segmented" aria-label="${UI_TEXTS.setup.teamCopy}">${[2,3,4,5].map(count => `<button class="segment" data-action="players" data-value="${count}" aria-pressed="${state.playerCount === count}">${count}</button>`).join("")}</div>` : ""}
     <div class="role-list">${playerConfigs}</div></section>
+    <section class="setup-group"><h2 class="setup-group-title">${UI_TEXTS.difficulty.title}</h2><p class="section-copy">${UI_TEXTS.difficulty.copy}</p><div class="segmented" style="grid-template-columns: repeat(${difficultyNames().length}, 1fr)" aria-label="${UI_TEXTS.difficulty.title}">${difficultyButtons}</div></section>
     ${renderDiceSettings(state, "setup")}
     <p class="setup-error" role="status">${error}</p><div class="setup-footer"><button class="button" data-action="begin-game" ${error ? "disabled" : ""}>${UI_TEXTS.setup.start}</button><button class="button text" data-action="menu">${UI_TEXTS.setup.back}</button></div></main>`);
 }
@@ -632,7 +659,7 @@ function renderSummit() {
     actions = `<section class="event-card result-box summit-result ${state.result.outcome}" aria-label="${summitResult.label}"><span class="summit-result-label">${summitResult.label}</span><div class="die">${state.result.roll ?? summitResult.symbol}</div><p class="result-copy">${state.result.copy}</p></section><button class="button" data-action="continue">${state.chapter === 6 ? UI_TEXTS.summit.finalEvaluation : UI_TEXTS.summit.nextStage}</button>`;
   }
   else if (state.summitStarted) actions = `<p class="summit-note">${UI_TEXTS.summit.eventLabel} ${state.summitEventIndex + 1} ${UI_TEXTS.summit.of} ${eventCount}. ${UI_TEXTS.summit.eventProgress}</p><div class="game-actions"><button class="button" data-action="climb">${UI_TEXTS.summit.nextEvent}</button><button class="button secondary" data-action="retreat">${UI_TEXTS.summit.retreat}</button></div>`;
-  else actions = `<p class="summit-note">${UI_TEXTS.summit.directRetreat(resourceEffectText({ morale: -CONFIG.summitRetreatCosts.direct }))}</p><div class="game-actions"><button class="button" data-action="climb">${UI_TEXTS.summit.climb}</button><button class="button secondary" data-action="retreat">${UI_TEXTS.summit.retreat}</button></div>`;
+  else actions = `<p class="summit-note">${UI_TEXTS.summit.directRetreat(resourceEffectText({ morale: -gameConfig.summitRetreatCosts.direct }))}</p><div class="game-actions"><button class="button" data-action="climb">${UI_TEXTS.summit.climb}</button><button class="button secondary" data-action="retreat">${UI_TEXTS.summit.retreat}</button></div>`;
   return `<section class="summit-card">${renderGameScene("climb")}<span class="eyebrow">${UI_TEXTS.summit.withLeader} ${escapeHtml(leader.name)} ${UI_TEXTS.summit.atTheRope}</span><h2>${hill.name}</h2><p>${hill.height} · ${hill.country} · ${hill.difficulty} · ${eventCount} ${UI_TEXTS.summit.eventCount}</p><p>${hill.scene}</p></section><p class="leader-strip">${escapeHtml(UI_TEXTS.event.roleNeeded(roleFor(state.leadRole)))} · ${escapeHtml(UI_TEXTS.event.holdsPhone(leader))}</p>${state.notice ? `<p class="notice">${escapeHtml(state.notice)}</p>` : ""}${actions}${!state.result && !state.rolling && !state.awaitingPhysicalRoll && !state.currentSummitEvent ? `<button class="button text" data-action="jokers">${UI_TEXTS.event.jokers}</button>` : ""}`;
 }
 
@@ -676,8 +703,8 @@ function renderTutorialModal() {
 
 function canUseJoker(roleId) {
   if (state.screen !== "game" || state.usedJokers[roleId] || roleOwnerIndex(roleId) < 0) return false;
-  if (roleId === "cook") return state.resources.food < CONFIG.maxValue;
-  if (roleId === "morale") return state.resources.morale < CONFIG.maxValue;
+  if (roleId === "cook") return state.resources.food < gameConfig.maxValue;
+  if (roleId === "morale") return state.resources.morale < gameConfig.maxValue;
   if (roleId === "mechanic") return state.phase === "event" && state.leaderConfirmed && !state.resolved && !state.rolling;
   if (roleId === "navigator") return state.phase === "event" && !state.leaderConfirmed && !state.resolved && state.deck.length > 0;
   if (roleId === "rope") return state.phase === "summit" && state.currentSummitEvent !== null && !state.resolved;
@@ -685,7 +712,7 @@ function canUseJoker(roleId) {
 }
 
 function renderJokersModal() {
-  const items = ROLES.map(role => {
+  const items = gameConfig.roles.map(role => {
     const index = roleOwnerIndex(role.id);
     const owner = index >= 0 ? state.participants[index] : null;
     const used = state.usedJokers[role.id];
@@ -812,6 +839,9 @@ app.addEventListener("click", event => {
       if (!state.participants[0].name.trim()) state.participants[0].name = state.soloNameSuggestion;
     }
   }
+  else if (action === "difficulty") {
+    if (validDifficulty(button.dataset.value)) state.difficulty = button.dataset.value;
+  }
   else if (action === "exit") modal = { type: "exit" };
   else if (action === "cancel-exit") modal = null;
   else if (action === "confirm-exit") abandonCurrentGame();
@@ -864,7 +894,7 @@ function shell(content, help = false, jokerButton = false, exitButton = false, s
 }
 
 function resourceMarkup() {
-  return `<div class="stats">${Object.entries(state.resources).map(([key, value]) => `<div class="stat"><div class="stat-head"><span>${RESOURCE_NAMES[key]}</span><span class="stat-num">${value}</span></div><div class="meter"><b style="width:${value / CONFIG.maxValue * 100}%"></b></div></div>`).join("")}</div>`;
+  return `<div class="stats">${Object.entries(state.resources).map(([key, value]) => `<div class="stat"><div class="stat-head"><span>${RESOURCE_NAMES[key]}</span><span class="stat-num">${value}</span></div><div class="meter"><b style="width:${value / gameConfig.maxValue * 100}%"></b></div></div>`).join("")}</div>`;
 }
 
 render();

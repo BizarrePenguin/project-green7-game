@@ -16,6 +16,21 @@ test("Ein neues Team kann eine Tour starten", async ({ page }) => {
   await expect(page.getByText("Navigator ist heute nicht dabei.")).toHaveCount(0);
 });
 
+test("Die mittlere Schwierigkeit ist Standard und die letzte Wahl bleibt erhalten", async ({ page }) => {
+  const spiel = new Spiel(page);
+  await spiel.öffnen();
+  await page.getByRole("button", { name: "Neues Spiel" }).click();
+  await expect(page.locator('[data-action="difficulty"][data-value="mittel"]')).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Zurück" }).click();
+
+  await spiel.neuesSpiel(team, 6, "digital", "leicht");
+  await page.getByRole("button", { name: "Tour beenden", exact: true }).click();
+  await page.locator('[data-action="confirm-exit"]').click();
+  await page.getByRole("button", { name: "Neues Spiel" }).click();
+
+  await expect(page.locator('[data-action="difficulty"][data-value="leicht"]')).toHaveAttribute("aria-pressed", "true");
+});
+
 test("Eine Person kann eine Tour im Solo-Modus starten", async ({ page }) => {
   const spiel = new Spiel(page);
   await spiel.öffnen();
@@ -39,9 +54,9 @@ test("Der aktuelle Spielstand wird nach einem Reload fortgesetzt", async ({ page
 
   await expect(page.locator(".result-copy")).toContainText("Sicher gewählt");
   await expect.poll(() => spiel.ressourcen()).toEqual({
-    energie: 32,
-    proviant: 30,
-    moral: 32
+    energie: 33,
+    proviant: 31,
+    moral: 33
   });
 });
 
@@ -111,9 +126,9 @@ test("Eine sichere Entscheidung verändert nur den erwarteten Wert", async ({ pa
 
   await expect(page.locator(".result-copy")).toContainText("Proviant −2");
   await expect.poll(() => spiel.ressourcen()).toEqual({
-    energie: 32,
-    proviant: 30,
-    moral: 32
+    energie: 33,
+    proviant: 31,
+    moral: 33
   });
 });
 
@@ -125,11 +140,11 @@ test("Ein riskantes Ereignis kann mit einem bestimmten Würfel schlecht ausgehen
   await spiel.riskanteEntscheidung();
 
   await expect(page.locator(".result-copy")).toContainText("1 gewürfelt");
-  await expect(page.locator(".result-copy")).toContainText("Proviant −10");
+  await expect(page.locator(".result-copy")).toContainText("Proviant −8");
   await expect.poll(() => spiel.ressourcen()).toEqual({
-    energie: 32,
-    proviant: 22,
-    moral: 32
+    energie: 33,
+    proviant: 25,
+    moral: 33
   });
 });
 

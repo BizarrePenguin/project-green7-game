@@ -12,10 +12,11 @@ class Spiel {
     await this.page.goto("/");
   }
 
-  async neuesSpiel(team, diceMax = 6, würfelart = "digital") {
+  async neuesSpiel(team, diceMax = 6, würfelart = "digital", difficulty = "mittel") {
     await this.page.getByRole("button", { name: "Neues Spiel" }).click();
     await this.page.locator(`[data-action="players"][data-value="${team.length}"]`).click();
     await this.page.locator("#setup-dice-max").fill(String(diceMax));
+    await this.page.locator(`[data-action="difficulty"][data-value="${difficulty}"]`).click();
     if (würfelart === "physical") {
       await this.page.locator('[data-action="dice-mode"][data-scope="setup"][data-value="physical"]').click();
     }
@@ -29,10 +30,11 @@ class Spiel {
     await expect(this.page.locator(".leader-card")).toBeVisible();
   }
 
-  async neuesSoloSpiel(name = "Anna", role = "cook", diceMax = 6, würfelart = "digital") {
+  async neuesSoloSpiel(name = "Anna", role = "cook", diceMax = 6, würfelart = "digital", difficulty = "mittel") {
     await this.page.getByRole("button", { name: "Neues Spiel" }).click();
     await this.page.locator('[data-action="mode"][data-value="solo"]').click();
     await this.page.locator("#setup-dice-max").fill(String(diceMax));
+    await this.page.locator(`[data-action="difficulty"][data-value="${difficulty}"]`).click();
     if (würfelart === "physical") {
       await this.page.locator('[data-action="dice-mode"][data-scope="setup"][data-value="physical"]').click();
     }
