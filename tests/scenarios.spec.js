@@ -238,6 +238,44 @@ test("summit events use low and high costs from a single die", async ({ page }) 
   await expect(page.locator(".result-copy")).toContainText("Hohe Kosten: Energie −7, Proviant −5.");
 });
 
+test("Die Climb-Animation läuft über Gipfel-Ereignisse hinweg weiter", async ({ page }) => {
+  const spiel = new Spiel(page);
+  await spiel.öffnen();
+  await spiel.neuesSpiel(vollständigesTeam);
+
+  for (let ereignis = 0; ereignis < 3; ereignis++) {
+    await spiel.führungÜbernehmen();
+    await spiel.riskanteEntscheidung();
+    await spiel.weiter();
+  }
+
+  await page.evaluate(() => {
+    window.climbScene = document.querySelector(".hero-art");
+  });
+  const beforeAnimationTime = await page.evaluate(() => document.querySelector(".c-far-track").getAnimations()[0].currentTime);
+  await spiel.führungÜbernehmen();
+
+  await expect.poll(() => page.evaluate(() => window.climbScene === document.querySelector(".hero-art"))).toBe(true);
+  await expect.poll(() => page.evaluate(() => document.querySelector(".c-far-track").getAnimations()[0].currentTime)).toBeGreaterThan(beforeAnimationTime);
+  await page.getByRole("button", { name: /Besteigen/ }).click();
+  await expect.poll(() => page.evaluate(() => window.climbScene === document.querySelector(".hero-art"))).toBe(true);
+});
+
+test("Der Gipfel-Szenentext wird nicht als zweiter Schatten gerendert", async ({ page }) => {
+  const spiel = new Spiel(page);
+  await spiel.öffnen();
+  await spiel.neuesSpiel(vollständigesTeam);
+
+  for (let ereignis = 0; ereignis < 3; ereignis++) {
+    await spiel.führungÜbernehmen();
+    await spiel.riskanteEntscheidung();
+    await spiel.weiter();
+  }
+  await spiel.führungÜbernehmen();
+
+  await expect(page.locator(".summit-card p").filter({ hasText: "Der erste lange Anstieg" })).toHaveCSS("text-shadow", "none");
+});
+
 test("retreat after starting a summit costs configured morale", async ({ page }) => {
   const spiel = new Spiel(page);
   await spiel.öffnen();

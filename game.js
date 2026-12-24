@@ -597,7 +597,7 @@ function renderLeaderPrompt() {
   const leadPrompt = owner
     ? `<span class="leader-role">${role.name}</span><p class="leader-cue">${role.cue}</p><p class="leader-cue"><strong>${escapeHtml(owner.name)}</strong>, ${UI_TEXTS.leader.moment}</p><button class="button" data-action="confirm-leader">${UI_TEXTS.leader.takesOver}</button>`
     : `<p class="leader-cue">${role.name} ${UI_TEXTS.leader.missingRole}</p><div class="leader-options">${state.participants.map((player, index) => `<button class="button secondary" data-action="choose-leader" data-value="${index}">${escapeHtml(player.name)}</button>`).join("")}</div>`;
-  return `<section class="leader-card">${renderGameScene(isEvent ? "ride" : "climb")}<span class="eyebrow">${isEvent ? UI_TEXTS.leader.onStage : UI_TEXTS.leader.onSummit}</span><h2>${escapeHtml(title)}</h2><p class="leader-cue">${escapeHtml(scene)}</p>${leadPrompt}</section>`;
+  return `<span class="eyebrow">${isEvent ? UI_TEXTS.leader.onStage : UI_TEXTS.leader.onSummit}</span><h2>${escapeHtml(title)}</h2><p class="leader-cue">${escapeHtml(scene)}</p>${leadPrompt}`;
 }
 
 function renderGameScene(mode) {
@@ -607,15 +607,16 @@ function renderGameScene(mode) {
   const label = mode === "ride"
     ? `${UI_TEXTS.leader.rideLabel} · ${hill.country.toUpperCase()} · ${UI_TEXTS.leader.stage} ${eventStep}/${CONFIG.cardsPerChapter}`
     : `${UI_TEXTS.leader.climbLabel} · ${hill.country.toUpperCase()} · ${UI_TEXTS.leader.stage} ${eventStep}/${eventTotal}`;
-  return mode === "climb" ? renderClimbScene(label) : renderHeroScene(label);
+  const sceneKey = `${mode}:${state.chapter}`;
+  return mode === "climb" ? renderClimbScene(label, sceneKey) : renderHeroScene(label, sceneKey);
 }
 
-function renderClimbScene(label) {
-  return `<div class="hero-art climb-art" aria-label="${escapeHtml(label)}"><div class="c-layer c-far-track" aria-hidden="true"><img src="assets/climb/climb-far.svg" alt=""><img src="assets/climb/climb-far.svg" alt=""><img src="assets/climb/climb-far.svg" alt=""></div><img class="c-layer c-rocks" src="assets/climb/climb-rocks.svg" alt=""><div class="c-layer c-snow-track c-snow-far" aria-hidden="true"><img src="assets/climb/climb-snow.svg" alt=""><img src="assets/climb/climb-snow.svg" alt=""><img src="assets/climb/climb-snow.svg" alt=""></div><div class="c-layer c-snow-track c-snow-mid" aria-hidden="true"><img src="assets/climb/climb-snow.svg" alt=""><img src="assets/climb/climb-snow.svg" alt=""><img src="assets/climb/climb-snow.svg" alt=""></div><div class="c-layer c-snow-track c-snow-near" aria-hidden="true"><img src="assets/climb/climb-snow.svg" alt=""><img src="assets/climb/climb-snow.svg" alt=""><img src="assets/climb/climb-snow.svg" alt=""></div><img class="c-layer c-slope" src="assets/climb/climb-slope.svg" alt=""><img class="c-layer c-climber" src="assets/climb/climbers-a.svg" alt=""><img class="c-layer c-climber c-climber-b" src="assets/climb/climbers-b.svg" alt=""><span class="hero-label">${escapeHtml(label)}</span></div>`;
+function renderClimbScene(label, sceneKey) {
+  return `<div class="hero-art climb-art" data-scene-key="${sceneKey}" aria-label="${escapeHtml(label)}"><div class="c-layer c-far-track" aria-hidden="true"><img src="assets/climb/climb-far.svg" alt=""><img src="assets/climb/climb-far.svg" alt=""><img src="assets/climb/climb-far.svg" alt=""></div><img class="c-layer c-rocks" src="assets/climb/climb-rocks.svg" alt=""><div class="c-layer c-snow-track c-snow-far" aria-hidden="true"><img src="assets/climb/climb-snow.svg" alt=""><img src="assets/climb/climb-snow.svg" alt=""><img src="assets/climb/climb-snow.svg" alt=""></div><div class="c-layer c-snow-track c-snow-mid" aria-hidden="true"><img src="assets/climb/climb-snow.svg" alt=""><img src="assets/climb/climb-snow.svg" alt=""><img src="assets/climb/climb-snow.svg" alt=""></div><div class="c-layer c-snow-track c-snow-near" aria-hidden="true"><img src="assets/climb/climb-snow.svg" alt=""><img src="assets/climb/climb-snow.svg" alt=""><img src="assets/climb/climb-snow.svg" alt=""></div><img class="c-layer c-slope" src="assets/climb/climb-slope.svg" alt=""><img class="c-layer c-climber" src="assets/climb/climbers-a.svg" alt=""><img class="c-layer c-climber c-climber-b" src="assets/climb/climbers-b.svg" alt=""><span class="hero-label">${escapeHtml(label)}</span></div>`;
 }
 
-function renderHeroScene(label) {
-  return `<div class="hero-art" aria-label="${escapeHtml(label)}"><img class="h-layer h-sun" src="assets/hero/sun.svg" alt=""><img class="h-layer h-rays" src="assets/hero/rays.svg" alt=""><img class="h-layer h-clouds" src="assets/hero/clouds.svg" alt=""><div class="h-layer h-ridge"><img class="h-fill" src="assets/hero/ridge.svg" alt=""><img class="h-flag h-flag-a" style="left:calc(var(--u) * 82)" src="assets/hero/flag-a.svg" alt=""><img class="h-flag h-flag-b" style="left:calc(var(--u) * 82)" src="assets/hero/flag-b.svg" alt=""><img class="h-flag h-flag-a" style="left:calc(var(--u) * 242)" src="assets/hero/flag-a.svg" alt=""><img class="h-flag h-flag-b" style="left:calc(var(--u) * 242)" src="assets/hero/flag-b.svg" alt=""><img class="h-flag h-flag-a" style="left:calc(var(--u) * 402)" src="assets/hero/flag-a.svg" alt=""><img class="h-flag h-flag-b" style="left:calc(var(--u) * 402)" src="assets/hero/flag-b.svg" alt=""></div><img class="h-layer h-hills" src="assets/hero/hills.svg" alt=""><img class="h-layer h-ground" src="assets/hero/ground.svg" alt=""><img class="h-layer h-road" src="assets/hero/road.svg" alt=""><span class="hero-label">${escapeHtml(label)}</span></div>`;
+function renderHeroScene(label, sceneKey) {
+  return `<div class="hero-art" data-scene-key="${sceneKey}" aria-label="${escapeHtml(label)}"><img class="h-layer h-sun" src="assets/hero/sun.svg" alt=""><img class="h-layer h-rays" src="assets/hero/rays.svg" alt=""><img class="h-layer h-clouds" src="assets/hero/clouds.svg" alt=""><div class="h-layer h-ridge"><img class="h-fill" src="assets/hero/ridge.svg" alt=""><img class="h-flag h-flag-a" style="left:calc(var(--u) * 82)" src="assets/hero/flag-a.svg" alt=""><img class="h-flag h-flag-b" style="left:calc(var(--u) * 82)" src="assets/hero/flag-b.svg" alt=""><img class="h-flag h-flag-a" style="left:calc(var(--u) * 242)" src="assets/hero/flag-a.svg" alt=""><img class="h-flag h-flag-b" style="left:calc(var(--u) * 242)" src="assets/hero/flag-b.svg" alt=""><img class="h-flag h-flag-a" style="left:calc(var(--u) * 402)" src="assets/hero/flag-a.svg" alt=""><img class="h-flag h-flag-b" style="left:calc(var(--u) * 402)" src="assets/hero/flag-b.svg" alt=""></div><img class="h-layer h-hills" src="assets/hero/hills.svg" alt=""><img class="h-layer h-ground" src="assets/hero/ground.svg" alt=""><img class="h-layer h-road" src="assets/hero/road.svg" alt=""><span class="hero-label">${escapeHtml(label)}</span></div>`;
 }
 
 function renderEvent() {
@@ -627,7 +628,7 @@ function renderEvent() {
   else if (state.rolling) actions = `<div class="result-box"><div id="die" class="die rolling">⚄</div><p class="result-copy">${UI_TEXTS.event.rolling}</p></div>`;
   else if (state.result) actions = `<div class="result-box"><div class="die">${state.result.roll ?? "✓"}</div><p class="result-copy">${state.result.copy}</p></div><button class="button" data-action="continue">${UI_TEXTS.event.continue}</button>`;
   else actions = `<div class="event-choices"><button class="choice" data-action="safe"><strong><span>${UI_TEXTS.event.safeLabel}: ${card.safe.label}</span><span>›</span></strong><span>${resourceEffectText(card.safe.effects)}</span></button><button class="choice risky" data-action="risk"><strong><span>${UI_TEXTS.event.riskLabel}: 🎲</span><span>${riskOutcomeLabel()}</span></strong><span>${UI_TEXTS.event.riskHint}</span></button></div>`;
-  return `<section class="event-card ${state.result ? "compact-result" : ""}">${renderGameScene("ride")}<span class="eyebrow">${UI_TEXTS.event.withLeader} ${escapeHtml(participant.name)} ${UI_TEXTS.event.onTheRoad}</span><h2>${escapeHtml(card.title)}</h2><p>${escapeHtml(card.text)}</p><p class="leader-strip">${escapeHtml(UI_TEXTS.event.roleNeeded(roleFor(state.leadRole)))} · ${escapeHtml(UI_TEXTS.event.holdsPhone(participant))}</p>${state.notice ? `<p class="notice">${escapeHtml(state.notice)}</p>` : ""}${actions}</section>${!state.result && !state.rolling && !state.awaitingPhysicalRoll ? `<button class="button text" data-action="jokers">${UI_TEXTS.event.jokers}</button>` : ""}`;
+  return `<span class="eyebrow">${UI_TEXTS.event.withLeader} ${escapeHtml(participant.name)} ${UI_TEXTS.event.onTheRoad}</span><h2>${escapeHtml(card.title)}</h2><p>${escapeHtml(card.text)}</p><p class="leader-strip">${escapeHtml(UI_TEXTS.event.roleNeeded(roleFor(state.leadRole)))} · ${escapeHtml(UI_TEXTS.event.holdsPhone(participant))}</p>${state.notice ? `<p class="notice">${escapeHtml(state.notice)}</p>` : ""}${actions}${!state.result && !state.rolling && !state.awaitingPhysicalRoll ? `<button class="button text" data-action="jokers">${UI_TEXTS.event.jokers}</button>` : ""}`;
 }
 
 function renderSummit() {
@@ -660,7 +661,7 @@ function renderSummit() {
   }
   else if (state.summitStarted) actions = `<p class="summit-note">${UI_TEXTS.summit.eventLabel} ${state.summitEventIndex + 1} ${UI_TEXTS.summit.of} ${eventCount}. ${UI_TEXTS.summit.eventProgress}</p><div class="game-actions"><button class="button" data-action="climb">${UI_TEXTS.summit.nextEvent}</button><button class="button secondary" data-action="retreat">${UI_TEXTS.summit.retreat}</button></div>`;
   else actions = `<p class="summit-note">${UI_TEXTS.summit.directRetreat(resourceEffectText({ morale: -gameConfig.summitRetreatCosts.direct }))}</p><div class="game-actions"><button class="button" data-action="climb">${UI_TEXTS.summit.climb}</button><button class="button secondary" data-action="retreat">${UI_TEXTS.summit.retreat}</button></div>`;
-  return `<section class="summit-card">${renderGameScene("climb")}<span class="eyebrow">${UI_TEXTS.summit.withLeader} ${escapeHtml(leader.name)} ${UI_TEXTS.summit.atTheRope}</span><h2>${hill.name}</h2><p>${hill.height} · ${hill.country} · ${hill.difficulty} · ${eventCount} ${UI_TEXTS.summit.eventCount}</p><p>${hill.scene}</p></section><p class="leader-strip">${escapeHtml(UI_TEXTS.event.roleNeeded(roleFor(state.leadRole)))} · ${escapeHtml(UI_TEXTS.event.holdsPhone(leader))}</p>${state.notice ? `<p class="notice">${escapeHtml(state.notice)}</p>` : ""}${actions}${!state.result && !state.rolling && !state.awaitingPhysicalRoll && !state.currentSummitEvent ? `<button class="button text" data-action="jokers">${UI_TEXTS.event.jokers}</button>` : ""}`;
+  return `<span class="eyebrow">${UI_TEXTS.summit.withLeader} ${escapeHtml(leader.name)} ${UI_TEXTS.summit.atTheRope}</span><h2>${hill.name}</h2><p>${hill.height} · ${hill.country} · ${hill.difficulty} · ${eventCount} ${UI_TEXTS.summit.eventCount}</p><p>${hill.scene}</p><p class="leader-strip">${escapeHtml(UI_TEXTS.event.roleNeeded(roleFor(state.leadRole)))} · ${escapeHtml(UI_TEXTS.event.holdsPhone(leader))}</p>${state.notice ? `<p class="notice">${escapeHtml(state.notice)}</p>` : ""}${actions}${!state.result && !state.rolling && !state.awaitingPhysicalRoll && !state.currentSummitEvent ? `<button class="button text summit-joker-button" data-action="jokers">${UI_TEXTS.event.jokers}</button>` : ""}`;
 }
 
 function renderGame() {
@@ -681,8 +682,12 @@ function renderGame() {
     return `<span class="route-stop ${status}" aria-label="${escapeHtml(chapter.name)}${statusLabel}" title="${escapeHtml(chapter.name)}"><i>${symbol}</i><small>${chapter.code}</small></span>`;
   }).join("");
   const content = state.leaderConfirmed ? (state.phase === "event" ? renderEvent() : renderSummit()) : renderLeaderPrompt();
+  const sceneMode = state.phase === "event" ? "ride" : "climb";
+  const cardClass = state.phase === "event"
+    ? state.leaderConfirmed ? `event-card${state.result ? " compact-result" : ""}` : "leader-card"
+    : "summit-card";
   return shell(`<main class="game-screen"><div class="game-top">${resourceMarkup()}<div class="summit-counter"><b>${state.summits}</b><span>${UI_TEXTS.route.summitLabel}</span></div></div>
-    <div class="game-content">${content}</div>
+    <div class="game-content"><section class="${cardClass}" data-game-card data-scene-key="${sceneMode}:${state.chapter}">${renderGameScene(sceneMode)}<div data-game-dynamic>${content}</div></section></div>
     <section class="journey-panel" aria-label="${UI_TEXTS.route.progressAria}">
       <div class="journey-route"><div class="route-track"><i style="width:${progressPercent}%"></i></div><div class="route-stops">${startStop}${routeStops}</div></div>
     </section>
@@ -759,11 +764,34 @@ function renderModal() {
 }
 
 function render() {
-  if (state.screen === "menu") app.innerHTML = renderMenu();
+  const currentCard = app.querySelector("[data-game-card]");
+  const currentSceneKey = currentCard?.dataset.sceneKey;
+  const nextSceneKey = state.screen === "game"
+    ? `${state.phase === "event" ? "ride" : "climb"}:${state.chapter}`
+    : null;
+  if (state.screen === "game" && currentCard && currentSceneKey === nextSceneKey) {
+    const template = document.createElement("template");
+    template.innerHTML = renderGame();
+    const nextCard = template.content.querySelector("[data-game-card]");
+    const nextTop = template.content.querySelector(".game-top");
+    const nextJourney = template.content.querySelector(".journey-panel");
+    const currentScene = currentCard.querySelector(".hero-art");
+    const nextScene = nextCard.querySelector(".hero-art");
+    currentCard.className = nextCard.className;
+    currentScene.setAttribute("aria-label", nextScene.getAttribute("aria-label"));
+    currentScene.querySelector(".hero-label").textContent = nextScene.querySelector(".hero-label").textContent;
+    currentCard.querySelector("[data-game-dynamic]").innerHTML = nextCard.querySelector("[data-game-dynamic]").innerHTML;
+    app.querySelector(".game-top").innerHTML = nextTop.innerHTML;
+    app.querySelector(".journey-panel").innerHTML = nextJourney.innerHTML;
+  } else if (state.screen === "menu") app.innerHTML = renderMenu();
   else if (state.screen === "setup") app.innerHTML = renderSetup();
   else if (state.screen === "game") app.innerHTML = renderGame();
   else app.innerHTML = renderEnd();
-  app.insertAdjacentHTML("beforeend", renderModal());
+  app.querySelector(".modal-backdrop")?.remove();
+  const modalMarkup = renderModal();
+  if (modalMarkup) {
+    app.insertAdjacentHTML("beforeend", modalMarkup);
+  }
   const beginButton = app.querySelector('[data-action="begin-game"]');
   if (beginButton) beginButton.disabled = Boolean(setupError());
   const saveSettingsButton = app.querySelector('[data-action="save-settings"]');

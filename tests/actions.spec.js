@@ -44,6 +44,26 @@ test("Eine Person kann eine Tour im Solo-Modus starten", async ({ page }) => {
   await expect(page.locator(".joker-item").filter({ hasText: "Mechaniker" }).getByRole("button", { name: "Rolle unbesetzt" })).toBeVisible();
 });
 
+test("Die Hero-Animation läuft über Ereignis-Wechsel hinweg weiter", async ({ page }) => {
+  const spiel = new Spiel(page);
+  await spiel.öffnen();
+  await spiel.neuesSoloSpiel("Anna");
+
+  await page.evaluate(() => {
+    window.heroScene = document.querySelector(".hero-art");
+  });
+  const beforeAnimationTime = await page.evaluate(() => document.querySelector(".h-clouds").getAnimations()[0].currentTime);
+  await page.waitForTimeout(100);
+  await spiel.sichereEntscheidung();
+  const resultAnimationTime = await page.evaluate(() => document.querySelector(".h-clouds").getAnimations()[0].currentTime);
+  expect(resultAnimationTime).toBeGreaterThan(beforeAnimationTime);
+  await spiel.weiter();
+
+  await expect.poll(() => page.evaluate(() => window.heroScene === document.querySelector(".hero-art"))).toBe(true);
+  await expect.poll(() => page.evaluate(() => document.querySelector(".h-clouds").getAnimations()[0].currentTime)).toBeGreaterThan(resultAnimationTime);
+  await expect(page.locator(".hero-art")).toHaveAttribute("aria-label", /ETAPPE 2\/3/);
+});
+
 test("Der aktuelle Spielstand wird nach einem Reload fortgesetzt", async ({ page }) => {
   const spiel = new Spiel(page);
   await spiel.öffnen();
